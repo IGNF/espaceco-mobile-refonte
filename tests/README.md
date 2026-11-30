@@ -9,7 +9,7 @@ npm test             # lance tous les tests une fois (c'est ce que fait la CI)
 npm run test:watch   # relance les tests à chaque sauvegarde
 ```
 
-La CI (`.github/workflows/ci.yml`) lance le lint, le typecheck, les tests et le build à chaque push.
+La CI (`.github/workflows/ci.yml`) lance à chaque push le lint, le typecheck, les tests unitaires et le build, et en parallèle les tests Playwright.
 
 ### Où les mettre
 
@@ -27,7 +27,7 @@ Les imports passent par l'alias `@/`, comme dans l'appli.
 
 ### Quoi tester
 
-En priorité la logique pure de `src/domain/` et des dossiers `utils/` : conversions de données de l'API, validations de formulaire, calculs. Les composants React et les parcours complets seront couverts plus tard par des tests Playwright, sur le modèle de Cartes IGN.
+En priorité la logique pure de `src/domain/` et des dossiers `utils/` : conversions de données de l'API, validations de formulaire, calculs. Les écrans et les parcours complets sont couverts par les tests Playwright ci-dessous.
 
 ### La règle : un bug corrigé = un test
 
@@ -48,5 +48,63 @@ describe('toNumber', () => {
   it('reads numeric strings', () => {
     expect(toNumber('12.5')).toBe(12.5);
   });
+});
+```
+
+## Tests Playwright (parcours utilisateur)
+
+Les tests Playwright ouvrent l'appli dans Chromium, en taille téléphone, et cliquent comme un utilisateur : un test = un parcours du cahier de recette. Ils suivent le modèle de Cartes IGN.
+
+```bash
+npm run test:e2e                         # build de test + tous les parcours (c'est ce que fait la CI)
+npx playwright test tests/e2e/report.spec.ts   # un seul fichier
+npx playwright test --ui                 # mode interactif : on voit chaque étape
+npx playwright show-report               # rapport du dernier lancement
+```
+
+La première fois, installer le navigateur : `npx playwright install chromium`.
+
+### Comment ça marche
+
+- **Build de test.** `npm run build:e2e` construit l'appli dans `dist-e2e/` avec `.env.e2e`. Les adresses des serveurs y finissent en `.test` : aucun vrai serveur ne peut répondre.
+- **Pas de SSO.** `signIn()` écrit une session valide dans le `localStorage`, comme le ferait une vraie connexion (Capacitor Preferences y range ses valeurs avec le préfixe `CapacitorStorage.`). L'appli la restaure au démarrage.
+- **Faux serveurs.** `mockServers()` répond aux appels de l'API collaborative avec les données de `support/testData.ts`. Tout autre appel reçoit une erreur 404. Un test peut ajouter ses propres réponses avec `page.route(...)`, avant ou après `openHome()`.
+- **Position GPS simulée.** Le téléphone est à l'IGN, à Saint-Mandé (`playwright.config.ts`).
+
+```
+tests/e2e/
+├── support/
+│   ├── app.ts        # openHome, signIn, mockServers, skipFirstLaunchScreens
+│   └── testData.ts   # utilisateur, guichet, thèmes de signalement
+├── startup.spec.ts   # bienvenue, connexion, choix du groupe
+├── layers.spec.ts    # panneau des couches
+├── report.spec.ts    # création, brouillon et envoi d'un signalement
+└── search.spec.ts    # recherche d'adresse et par coordonnées
+```
+
+### Écrire un parcours
+
+- Trouver les éléments comme un utilisateur : `getByRole('button', { name: 'Envoyer' })`, `getByText(...)`, `getByRole('textbox', { name: 'Commentaire' })`. Les classes CSS sont générées par les CSS modules : ne pas les utiliser.
+- Laisser Playwright attendre : `await expect(...).toBeVisible()` réessaie tout seul pendant 5 secondes. Jamais de `waitForTimeout`.
+- La carte est un canvas : Playwright ne voit pas ce qui est dessiné dessus. Vérifier plutôt ce qui change autour (panneau, formulaire, message, requête envoyée).
+- Pour trouver le nom d'un élément, lancer `npx playwright test --ui` et pointer l'élément : Playwright propose le sélecteur.
+
+### Quand un test échoue en CI
+
+Ouvrir le run dans l'onglet **Actions** de GitHub, télécharger l'artefact `playwright-report`, puis ouvrir `index.html` : chaque test échoué y est rejoué étape par étape, avec captures d'écran et requêtes réseau.
+
+### Exemple
+
+```ts
+import { expect, test } from '@playwright/test';
+
+import { openHome } from './support/app';
+
+test('opens the layers panel', async ({ page }) => {
+  await openHome(page);
+
+  await page.getByRole('button', { name: 'Couches' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Mes couches' })).toBeVisible();
 });
 ```

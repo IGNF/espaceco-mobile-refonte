@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   // android/ and ios/ hold native build output, not our source code.
-  globalIgnores(['dist', 'android', 'ios']),
+  globalIgnores(['dist', 'dist-e2e', 'playwright-report', 'test-results', 'android', 'ios']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
