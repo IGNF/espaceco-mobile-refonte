@@ -106,7 +106,9 @@
 	padding-bottom: var(--map-inset-bottom, 0px);
 }
 
-/* Only the map area still visible above a bottom sheet. */
+/* Only the map area still visible above a bottom sheet.
+   No z-index here: it would keep the onboarding highlight of the buttons under the overlay.
+   The buttons carry their own z-index. */
 .mapControls {
 	--map-control-gap: max(1rem, calc(var(--map-action-button-bottom) - var(--app-tabbar-height, 0px)));
 	position: absolute;
@@ -114,7 +116,6 @@
 	right: 0;
 	bottom: var(--map-inset-bottom, 0px);
 	left: 0;
-	z-index: 100;
 	overflow: hidden;
 	pointer-events: none;
 }
