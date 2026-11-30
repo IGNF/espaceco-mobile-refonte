@@ -69,19 +69,27 @@ La première fois, installer le navigateur : `npx playwright install chromium`.
 ### Comment ça marche
 
 - **Build de test.** `npm run build:e2e` construit l'appli dans `dist-e2e/` avec `.env.e2e`. Les adresses des serveurs y finissent en `.test` : aucun vrai serveur ne peut répondre.
-- **Pas de SSO.** `signIn()` écrit une session valide dans le `localStorage`, comme le ferait une vraie connexion (Capacitor Preferences y range ses valeurs avec le préfixe `CapacitorStorage.`). L'appli la restaure au démarrage.
-- **Faux serveurs.** `mockServers()` répond aux appels de l'API collaborative avec les données de `support/testData.ts`. Tout autre appel reçoit une erreur 404. Un test peut ajouter ses propres réponses avec `page.route(...)`, avant ou après `openHome()`.
+- **Pas de SSO.** `signIn()` écrit une session valide dans le `localStorage`, comme le ferait une vraie connexion (Capacitor Preferences y range ses valeurs avec le préfixe `CapacitorStorage.`). L'appli la restaure au démarrage. `signIn(page, { accessTokenExpired: true })` simule un téléphone resté inutilisé : l'appli doit renouveler son jeton auprès du SSO (`SSO_URL/token`).
+- **Faux serveurs.** `mockServers()` répond aux appels de l'API collaborative avec les données de `support/testData.ts`. Tout autre appel reçoit une erreur 404. Un test peut ajouter ses propres réponses avec `page.route(...)` :
+  - pour une adresse à laquelle `mockServers()` ne répond pas, avant ou après `openHome()` ;
+  - pour remplacer une réponse de `mockServers()` (une erreur 503 par exemple), après `mockServers()` : la dernière route déclarée l'emporte (voir `serverOutage.spec.ts`).
+- **Pas de réseau.** `route.abort('internetdisconnected')` simule un téléphone sans réseau sur une requête.
+- **Données déjà sur le téléphone.** `storeReports()` range des brouillons dans le `localStorage` avant le démarrage, comme s'ils avaient été enregistrés plus tôt.
+- **Temps simulé.** `page.clock.install()` puis `page.clock.fastForward('02:00:00')` font passer deux heures en un instant, par exemple pour faire expirer la session.
 - **Position GPS simulée.** Le téléphone est à l'IGN, à Saint-Mandé (`playwright.config.ts`).
 
 ```
 tests/e2e/
 ├── support/
-│   ├── app.ts        # openHome, signIn, mockServers, skipFirstLaunchScreens
-│   └── testData.ts   # utilisateur, guichet, thèmes de signalement
-├── startup.spec.ts   # bienvenue, connexion, choix du groupe
-├── layers.spec.ts    # panneau des couches
-├── report.spec.ts    # création, brouillon et envoi d'un signalement
-└── search.spec.ts    # recherche d'adresse et par coordonnées
+│   ├── app.ts           # openHome, signIn, mockServers, storeReports, skipFirstLaunchScreens
+│   └── testData.ts      # utilisateur, guichet, thème Voirie, brouillons et réponses de l'API
+├── startup.spec.ts      # bienvenue, connexion, choix du groupe
+├── session.spec.ts      # renouvellement du jeton, session refusée ou expirée
+├── serverOutage.spec.ts # bandeau de panne de l'Espace collaboratif
+├── layers.spec.ts       # panneau des couches
+├── report.spec.ts       # création, brouillon et envoi d'un signalement, envoi sans réseau
+├── myReports.spec.ts    # Mes signalements : modifier, supprimer, envoyer, vider la liste
+└── search.spec.ts       # recherche d'adresse et par coordonnées
 ```
 
 ### Écrire un parcours

@@ -5,6 +5,9 @@ import { COMMUNITY_ID, testCommunity, testUser } from './testData';
 // Must match VITE_BASE_API_URL in .env.e2e.
 export const API_URL = 'https://espacecollaboratif.test/gcms/api';
 
+// Must match VITE_OAUTH_BASE_URL in .env.e2e. The app renews its tokens at SSO_URL/token.
+export const SSO_URL = 'https://sso.test/realms/ign/protocol/openid-connect';
+
 const APP_URL = 'http://127.0.0.1:4174';
 
 interface MockOptions {
@@ -50,21 +53,38 @@ export async function skipFirstLaunchScreens(page: Page): Promise<void> {
   });
 }
 
+interface SessionOptions {
+  // Like a phone left unused for a while: the access token has expired, the refresh token is still valid.
+  accessTokenExpired?: boolean;
+}
+
 /**
  * Stores a valid session, as if the user had logged in through the IGN SSO.
  * Capacitor Preferences saves its values in localStorage with the "CapacitorStorage." prefix.
  */
-export async function signIn(page: Page): Promise<void> {
+export async function signIn(page: Page, { accessTokenExpired = false }: SessionOptions = {}): Promise<void> {
   await skipFirstLaunchScreens(page);
-  await page.addInitScript(({ user, communityId }) => {
+  await page.addInitScript(({ user, communityId, accessTokenExpired }) => {
     const inOneHour = String(Date.now() + 60 * 60 * 1000);
+    const oneMinuteAgo = String(Date.now() - 60 * 1000);
     localStorage.setItem('CapacitorStorage.ESPACE_CO_access_token', 'e2e-access-token');
-    localStorage.setItem('CapacitorStorage.ESPACE_CO_access_token_expires_at', inOneHour);
+    localStorage.setItem('CapacitorStorage.ESPACE_CO_access_token_expires_at', accessTokenExpired ? oneMinuteAgo : inOneHour);
     localStorage.setItem('CapacitorStorage.ESPACE_CO_refresh_token', 'e2e-refresh-token');
     localStorage.setItem('CapacitorStorage.ESPACE_CO_refresh_token_expires_at', inOneHour);
     localStorage.setItem('CapacitorStorage.ESPACE_CO_USER', JSON.stringify(user));
     localStorage.setItem('CapacitorStorage.ESPACE_CO_ACTIVE_COMMUNITY', String(communityId));
-  }, { user: testUser, communityId: COMMUNITY_ID });
+  }, { user: testUser, communityId: COMMUNITY_ID, accessTokenExpired });
+}
+
+/**
+ * Puts reports on the phone before the app starts, as if they had been saved earlier.
+ * The app stores them in one object, keyed by report id.
+ */
+export async function storeReports(page: Page, reports: { id: number }[]): Promise<void> {
+  const reportsById = Object.fromEntries(reports.map((report) => [report.id, report]));
+  await page.addInitScript((storedReports) => {
+    localStorage.setItem('CapacitorStorage.ESPACE_CO_REPORTS', JSON.stringify(storedReports));
+  }, reportsById);
 }
 
 /**

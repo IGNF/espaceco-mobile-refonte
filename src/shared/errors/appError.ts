@@ -310,8 +310,8 @@ export function toAppError(error: unknown, options: ToAppErrorOptions = {}): App
   const appError: AppError = new AppError({
     kind: resolvedKind,
     translationKey,
-    // Known API codes carry an English library message. Keep it on `cause` only.
-    message: apiError ? undefined : parsedError.message,
+    // Known API codes and network failures carry an English library message. Keep it on `cause` only.
+    message: apiError || inferredKind === 'network' ? undefined : parsedError.message,
     code: parsedError.code,
     retryable: options.retryable ?? apiError?.retryable,
     cause: error,

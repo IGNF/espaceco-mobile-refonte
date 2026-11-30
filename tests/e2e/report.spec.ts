@@ -1,17 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { API_URL, openHome } from './support/app';
-import { userWithThemes } from './support/testData';
-
-const roadTheme = {
-  theme: 'Voirie',
-  attributes: [
-    // Values sent as an object { label: value }, like theme 375:Theme_table_recette_mobile_TestEcriture
-    // which crashed the form before the fix.
-    { name: 'Etat', type: 'list', values: { 'En service': 'service', 'En construction': 'construction' } },
-    { name: 'Nature', type: 'list', values: ['Route', 'Chemin'], mandatory: true },
-  ],
-};
+import { roadTheme, serverReport, userWithThemes } from './support/testData';
 
 async function openNewReportWithRoadTheme(page: Page): Promise<void> {
   await openHome(page, { user: userWithThemes([roadTheme]) });
@@ -61,17 +51,7 @@ test('saves a draft report on the phone', async ({ page }) => {
 test('sends a report to the active group', async ({ page }) => {
   await openNewReportWithRoadTheme(page);
   await page.route(`${API_URL}/reports`, async (route) => {
-    await route.fulfill({
-      json: {
-        id: 9001,
-        community: 1,
-        geometry: 'POINT(2.3522 48.8566)',
-        comment: 'Route barrée par des travaux',
-        status: 'submit',
-        opening_date: '2026-11-30T10:00:00+01:00',
-        attributes: [{ community: 1, theme: 'Voirie', attributes: { Etat: 'construction', Nature: 'Chemin' } }],
-      },
-    });
+    await route.fulfill({ json: serverReport(9001, 'Route barrée par des travaux') });
   });
   const sentReport = page.waitForRequest((request) => request.url() === `${API_URL}/reports` && request.method() === 'POST');
 
@@ -90,4 +70,22 @@ test('sends a report to the active group', async ({ page }) => {
   expect(body).toContain('"theme":"Voirie"');
   expect(body).toContain('"Etat":"construction"');
   expect(body).toContain('"Nature":"Chemin"');
+});
+
+test('keeps the report on the phone when the network is down', async ({ page }) => {
+  await openNewReportWithRoadTheme(page);
+  await page.route(`${API_URL}/reports`, async (route) => {
+    await route.abort('internetdisconnected');
+  });
+
+  await page.getByRole('combobox', { name: 'Nature *' }).selectOption('Chemin');
+  await page.getByRole('textbox', { name: 'Commentaire' }).fill('Route barrée par des travaux');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await page.getByRole('button', { name: 'Envoyer' }).last().click();
+
+  // The message is shown in a toast and under the form: check the one under the form.
+  await expect(page.getByRole('paragraph').filter({ hasText: 'Réseau indisponible. Vérifiez votre connexion puis réessayez.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Signalement envoyé' })).toBeHidden();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('CapacitorStorage.ESPACE_CO_REPORTS')))
+    .toContain('Route barrée par des travaux');
 });
