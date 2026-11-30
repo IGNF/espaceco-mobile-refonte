@@ -216,7 +216,7 @@ export function useReportForm({
 
     return splitReportFeatures(report?.features).sketches;
   });
-  const [reportId, setReportId] = useState<number>(report?.id ?? Date.now());
+  const [reportId, setReportId] = useState<number>(() => report?.id ?? Date.now());
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -522,9 +522,11 @@ export function useReportForm({
 
   // Use refs to guarantee data stability
   const buildReportRef = useRef(buildReport);
-  buildReportRef.current = buildReport;
   const validateRef = useRef(validate);
-  validateRef.current = validate;
+  useEffect(() => {
+    buildReportRef.current = buildReport;
+    validateRef.current = validate;
+  }, [buildReport, validate]);
 
   const saveDraft = useCallback(async () => {
     setIsSaving(true);

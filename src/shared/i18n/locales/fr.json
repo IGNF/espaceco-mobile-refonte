@@ -111,7 +111,7 @@
     },
     "loading": {
       "message": "Chargement de l'application...",
-      "timeoutError": "Une erreur est survenue lors du chargement de l'application."
+      "dataStillLoading": "Certaines données du guichet sont encore en cours de chargement."
     },
     "geolocation": {
       "unavailable": "Impossible d'obtenir votre position."
@@ -217,7 +217,7 @@
     "steps": {
       "signalement": {
         "title": "Signalement",
-        "subtitle": "Utilisez ce bouton pour faire un nouveau signalement."
+        "subtitle": "Utilisez ce bouton pour faire un nouveau signalement ou faites un appui long sur la carte à l'emplacement désiré."
       },
       "guichet": {
         "title": "Guichet",
@@ -229,7 +229,7 @@
       },
       "geolocation": {
         "title": "Géolocalisation",
-        "subtitle": "Recentrez votre localisation sur la carte pour vous repérer."
+        "subtitle": "Recentrez votre localisation sur la carte pour vous repérer. Double-tapez sur l'icône pour recentrer automatiquement sur votre position."
       },
       "menu": {
         "title": "Menu",
@@ -639,6 +639,7 @@
         "select": "Sélectionner un objet",
         "delete": "Supprimer l'objet sélectionné",
         "undo": "Annuler la dernière action",
+        "snap": "Accrocher aux objets existants",
         "close": "Quitter l'édition"
       },
       "objectChoice": {
@@ -936,6 +937,7 @@
         "sketchToolSelect": "Sélectionner un objet",
         "sketchToolDelete": "Supprimer la sélection",
         "sketchToolUndo": "Annuler la dernière action",
+        "sketchToolSnap": "Accrocher aux objets existants",
         "sketchToolClose": "Fermer l'outil croquis",
         "trace": "Trace",
         "traceAdd": "Ajouter une trace",

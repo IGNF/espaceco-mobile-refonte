@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui/Button';
 import { AttachmentSection } from '@/features/report/components/NewReport/AttachmentSection';
 import type { UseReportFormReturn } from '@/features/report/hooks/useReportForm';
 import type { CommunityThemeAttribute } from '@/domain/community/models';
+import { getReportAttributeOptions } from '@/features/report/utils/reportAttributes';
 import type { Position } from '@/platform/device/geolocation';
 import { getGeometryLabelKeyFromType } from '@/shared/utils/geometry';
 import type LineString from 'ol/geom/LineString';
@@ -98,7 +99,7 @@ export function ReportForm({
     error ? <span className={inputs.error}>{error}</span> : null;
 
   // @ts-expect-error - fonction non utilisée pour l'instant, affichait le bloc 'Trace' dans la section des pièces jointes
-  const renderTraceCard = () => {
+  const _renderTraceCard = () => {
     const traceAction = onAddTrace
       ? {
         label: isPickingTrace
@@ -170,8 +171,8 @@ export function ReportForm({
               onChange={e => form.setAttributeValue(attr.name, e.target.value)}
             >
               <option value="" disabled />
-              {(attr.values ?? []).map(v => (
-                <option key={v} value={v}>{v}</option>
+              {getReportAttributeOptions(attr).map(option => (
+                <option key={option.label} value={option.value}>{option.label}</option>
               ))}
             </select>
             {renderError(error)}
@@ -398,7 +399,7 @@ export function ReportForm({
       {/* Attachment placeholders */}
       <div className={styles.section}>
         {isTraceMode ? (
-          // renderTraceCard()
+          // _renderTraceCard()
           <></>
         ) : (
           <>

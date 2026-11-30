@@ -1,10 +1,7 @@
 import {
-	createContext,
-	useContext,
 	useEffect,
 	useRef,
 	useState,
-	type CSSProperties,
 	type PointerEvent as ReactPointerEvent,
 	type ReactNode,
 } from 'react';
@@ -20,6 +17,7 @@ import {
 } from '@/shared/layout/useMapPanel';
 import { joinCSSClassNames } from '@/shared/utils/join';
 import styles from './SlideUpPage.module.css';
+import { SheetDragContext, type SheetDragHandle } from './useSheetDragHandle';
 
 export const SLIDE_UP_ANIMATION_MS = 300; // matches the CSS transform duration
 const BASE_Z_INDEX = 100;
@@ -27,17 +25,6 @@ const DEFAULT_SNAP_POINTS = [20, 35, 45, 55, 95];
 const DEFAULT_SNAP = 55;
 
 export type SlideUpPresentation = 'fullscreen' | 'sheet';
-
-interface SheetDragHandle {
-	onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-	style: CSSProperties;
-}
-
-const SheetDragContext = createContext<SheetDragHandle | null>(null);
-
-export function useSheetDragHandle(): SheetDragHandle | null {
-	return useContext(SheetDragContext);
-}
 
 export interface SlideUpPageProps {
 	children: ReactNode;

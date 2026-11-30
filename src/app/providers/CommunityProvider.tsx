@@ -25,6 +25,7 @@ function hasActiveMembership(communityId: number, memberships: CommunityMember[]
  */
 export function CommunityProvider({ children }: CommunityProviderProps) {
   const { user } = useAuth();
+  const communitiesMember = user?.communities_member;
   const [activeCommunity, setActiveCommunityState] = useState<AppCommunity | null>(null);
   const [communities, setCommunities] = useState<AppCommunity[]>([]);
   const [hasRequiredCommunityAccess, setHasRequiredCommunityAccess] = useState(fixedCommunityId === null);
@@ -39,7 +40,7 @@ export function CommunityProvider({ children }: CommunityProviderProps) {
 
       if (fixedCommunityId !== null) {
         const fixedCommunity = storedCommunities.find((community) => community.id === fixedCommunityId) ?? null;
-        const canAccessFixedCommunity = fixedCommunity !== null && hasActiveMembership(fixedCommunityId, user?.communities_member);
+        const canAccessFixedCommunity = fixedCommunity !== null && hasActiveMembership(fixedCommunityId, communitiesMember);
 
         setCommunities(fixedCommunity ? [fixedCommunity] : []);
         setHasRequiredCommunityAccess(canAccessFixedCommunity);
@@ -63,7 +64,7 @@ export function CommunityProvider({ children }: CommunityProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [user?.communities_member]);
+  }, [communitiesMember]);
 
   // Load data when the user identity changes (login/logout)
   // Using user?.id as dependency instead of the user object to avoid re-fetching on every object reference change

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type Map from 'ol/Map';
@@ -43,7 +42,7 @@ function getConflictResolutionCounts(
 }
 
 interface UseDirectContributionLayersParams {
-  mapRef: RefObject<Map | null>;
+  map: Map | null;
   isMapReady: boolean;
   vectorLayers: CommunityLayer[];
 }
@@ -64,7 +63,7 @@ interface UseDirectContributionLayersResult {
  * Keeps badge counts/actions synchronized with the collaborative layers currently mounted on the OpenLayers map.
  */
 export function useDirectContributionLayers({
-  mapRef,
+  map,
   isMapReady,
   vectorLayers,
 }: UseDirectContributionLayersParams): UseDirectContributionLayersResult {
@@ -84,13 +83,12 @@ export function useDirectContributionLayers({
   const hasVectorLayers = vectorLayerKeys.length > 0;
 
   const layerService = useMemo(() => {
-    const map = mapRef.current;
     if (!isMapReady || !map) {
       return null;
     }
 
     return new DirectContributionLayerService(map);
-  }, [isMapReady, mapRef]);
+  }, [isMapReady, map]);
 
   /**
    * Recomputes pending edits for every collaborative layer displayed in the layers panel.

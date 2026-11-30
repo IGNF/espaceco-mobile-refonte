@@ -153,6 +153,7 @@ async function recordSubmittedReport(report: AppReport): Promise<AppReport> {
 export function useSubmitReport(): UseSubmitReportReturn {
   const { t } = useTranslation();
   const { activeCommunity } = useCommunity();
+  const activeCommunityId = activeCommunity?.id;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<ReportSubmitError | null>(null);
@@ -220,7 +221,7 @@ export function useSubmitReport(): UseSubmitReportReturn {
         }
       }
 
-      const body = mapAppReportToApiBody(reportPayload, activeCommunity?.id ?? reportPayload.communityId);
+      const body = mapAppReportToApiBody(reportPayload, activeCommunityId ?? reportPayload.communityId);
       const response = await collabApiClient.report.add(body);
       const createdReportId = (response.data as ApiReportResponse).id;
       console.info('[report] report created', { localReportId: report.id, createdReportId });
@@ -251,7 +252,7 @@ export function useSubmitReport(): UseSubmitReportReturn {
     } finally {
       setIsSubmitting(false);
     }
-  }, [handleSubmitError]);
+  }, [activeCommunityId, handleSubmitError]);
 
   return { submitReport, isSubmitting, error, clearError };
 }

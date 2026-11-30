@@ -214,7 +214,7 @@ export function HomePage() {
     sendLayerDirectContributions,
     resetLayerDirectContributions,
   } = useDirectContributionLayers({
-    mapRef,
+    map,
     isMapReady,
     vectorLayers,
   });
@@ -351,7 +351,9 @@ export function HomePage() {
       return true;
     },
   });
-  getCommunityCandidatesAtPixelRef.current = getConsultationFeatureCandidatesAtPixel;
+  useEffect(() => {
+    getCommunityCandidatesAtPixelRef.current = getConsultationFeatureCandidatesAtPixel;
+  }, [getConsultationFeatureCandidatesAtPixel]);
 
   const {
     showModal: showOnboarding,
@@ -788,7 +790,9 @@ export function HomePage() {
       return true;
     },
   });
-  getGpsSketchesAtPixelRef.current = getGpsSketchesAtPixel;
+  useEffect(() => {
+    getGpsSketchesAtPixelRef.current = getGpsSketchesAtPixel;
+  }, [getGpsSketchesAtPixel]);
   useUserLocationMarker({
     map,
     isMapReady,
