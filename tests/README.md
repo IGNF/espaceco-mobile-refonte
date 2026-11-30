@@ -11,6 +11,8 @@ npm run test:watch   # relance les tests à chaque sauvegarde
 
 La CI (`.github/workflows/ci.yml`) lance à chaque push le lint, le typecheck, les tests unitaires et le build, et en parallèle les tests Playwright.
 
+La page **Summary** du run liste chaque test avec son résultat et sa durée, et affiche l'erreur des tests en échec. Ce résumé est écrit par les reporters de `tests/reporters/`.
+
 ### Où les mettre
 
 Dans `tests/unit/`, un dossier par domaine, un fichier `*.test.ts` par fichier testé :
@@ -91,7 +93,11 @@ tests/e2e/
 
 ### Quand un test échoue en CI
 
-Ouvrir le run dans l'onglet **Actions** de GitHub, télécharger l'artefact `playwright-report`, puis ouvrir `index.html` : chaque test échoué y est rejoué étape par étape, avec captures d'écran et requêtes réseau.
+Ouvrir le run dans l'onglet **Actions** de GitHub. La page **Summary** donne le test en échec et son erreur, souvent suffisante pour comprendre.
+
+Sinon, télécharger l'artefact `playwright-report` en bas de cette page, puis ouvrir `index.html` : chaque test échoué y est rejoué étape par étape, avec captures d'écran et requêtes réseau.
+
+Un test marqué ⚠️ **instable** a échoué puis réussi au second essai : la CI passe, mais le test ou l'écran a un problème de timing à corriger.
 
 ### Exemple
 

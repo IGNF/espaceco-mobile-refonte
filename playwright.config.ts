@@ -9,7 +9,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
-    ? [['github'], ['html', { open: 'never' }]]
+    ? [['github'], ['html', { open: 'never' }], ['./tests/reporters/playwrightSummaryReporter.ts']]
     : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,

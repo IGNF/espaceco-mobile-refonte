@@ -30,5 +30,7 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests"],
+  // The reporters run in Node: tsconfig.node.json checks them.
+  "exclude": ["tests/reporters"]
 }

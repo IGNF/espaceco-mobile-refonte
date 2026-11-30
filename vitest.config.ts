@@ -10,5 +10,9 @@ export default defineConfig({
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    // On GitHub Actions: errors shown on the code, and the list of the tests in the summary page of the run.
+    reporters: process.env.GITHUB_ACTIONS
+      ? ['default', ['github-actions', { jobSummary: { enabled: false } }], './tests/reporters/vitestSummaryReporter.ts']
+      : ['default'],
   },
 })
