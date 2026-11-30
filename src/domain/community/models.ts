@@ -10,7 +10,8 @@ export interface CommunityThemeAttribute {
   name: string;
   type: CommunityAttributeType;
   mandatory?: boolean;
-  values?: string[]; // For 'list' type
+  // For 'list' type: a list of values, or an object whose keys are the labels and whose values are the stored values.
+  values?: string[] | Record<string, string>;
   default?: string; // "0"/"1" for checkbox, text for others
 }
 

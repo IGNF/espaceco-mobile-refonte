@@ -267,6 +267,27 @@ export function extractNonFastReportThemes(themes: CommunityThemeConfig[]): Comm
   return themes.filter((theme) => !FAST_REPORT_THEME_PATTERN.test(theme.theme));
 }
 
+export interface ReportAttributeOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * Builds the choices of a 'list' attribute.
+ * The API sends the values either as an array, or as an object whose keys are the labels.
+ */
+export function getReportAttributeOptions(attribute: CommunityThemeAttribute): ReportAttributeOption[] {
+  if (!attribute.values) {
+    return [];
+  }
+
+  if (Array.isArray(attribute.values)) {
+    return attribute.values.map((value) => ({ value, label: value }));
+  }
+
+  return Object.entries(attribute.values).map(([label, value]) => ({ value, label }));
+}
+
 export function buildDefaultReportAttributeValues(
   attributes: CommunityThemeAttribute[]
 ): Record<string, string> {

@@ -125,7 +125,9 @@ export function useMap(options: UseMapOptions = {}): UseMapReturn {
   const hasReportedWatchLocationFailureRef = useRef(false);
   const geoportailCapabilitiesMissingRef = useRef(!hasGeoportailCapabilities());
   const isRotationEnabledRef = useRef(isRotationEnabled);
-  isRotationEnabledRef.current = isRotationEnabled;
+  useEffect(() => {
+    isRotationEnabledRef.current = isRotationEnabled;
+  }, [isRotationEnabled]);
   const [map, setMap] = useState<Map | null>(null);
   const [userFollowingMode, setUserFollowingMode] = useState<UserFollowingMode>('none');
   const [isFeatureGeolocationRecenterActive, setIsGeolocationRecenterActive] = useState(false);
