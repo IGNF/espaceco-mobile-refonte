@@ -217,7 +217,7 @@
     "steps": {
       "signalement": {
         "title": "Signalement",
-        "subtitle": "Utilisez ce bouton pour faire un nouveau signalement ou faites un appui long sur la carte à l'emplacemet désiré."
+        "subtitle": "Utilisez ce bouton pour faire un nouveau signalement ou faites un appui long sur la carte à l'emplacement désiré."
       },
       "guichet": {
         "title": "Guichet",
@@ -229,7 +229,7 @@
       },
       "geolocation": {
         "title": "Géolocalisation",
-        "subtitle": "Recentrez votre localisation sur la carte pour vous repérer."
+        "subtitle": "Recentrez votre localisation sur la carte pour vous repérer. Double-tapez sur l'icône pour recentrer automatiquement sur votre position."
       },
       "menu": {
         "title": "Menu",

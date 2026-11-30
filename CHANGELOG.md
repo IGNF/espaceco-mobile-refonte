@@ -10,8 +10,10 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 ### Added
 
 ### Changed
+- Le message "Géolocalisation" du tour guidé mentionne maintenant le double tap sur l'icône pour recentrer automatiquement sur sa position (ticket [#99](https://github.com/IGNF/espaceco-mobile-refonte/issues/99))
 
 ### Fixed
+- Dans le tour guidé, le bouton de géolocalisation est de nouveau mis en surbrillance à l'étape "Géolocalisation" (ticket [#99](https://github.com/IGNF/espaceco-mobile-refonte/issues/99))
 
 ## [0.0.27] - 2026-11-27
 
