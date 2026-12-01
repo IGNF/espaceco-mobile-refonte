@@ -73,6 +73,23 @@ describe('getDirectContributionFeatureCandidatesAtPixel labels', () => {
     expect(candidates).toMatchObject([{ label: 'Route', secondaryLabel: 'cleabs : TRONROUT001' }]);
   });
 
+  it('does not take the number of lanes of a road for its name', () => {
+    // A BD TOPO road without name: "nombre_de_voies" contains "nom" but holds a count.
+    const feature = new Feature({
+      geometry: new Point([0, 0]),
+      cleabs: 'TRONROUT001',
+      nature: 'Route à 1 chaussée',
+      nom_collaboratif_gauche: null,
+      nombre_de_voies: 2,
+    });
+
+    const candidates = getDirectContributionFeatureCandidatesAtPixel(
+      optionsWith({ source: new VectorSource({ features: [feature] }) }),
+    );
+
+    expect(candidates).toMatchObject([{ label: 'Route à 1 chaussée' }]);
+  });
+
   it('uses the id when there is no name nor nature, and does not repeat it below', () => {
     const feature = new Feature({ geometry: new Point([0, 0]), cleabs: 'TRONROUT001', largeur: 5 });
 

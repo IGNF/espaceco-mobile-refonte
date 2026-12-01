@@ -74,6 +74,11 @@ describe('parseDecimalInput', () => {
   it('returns NaN for text that is not a number', () => {
     expect(parseDecimalInput('abc')).toBeNaN();
   });
+
+  it('refuses an emptied field instead of reading 0', () => {
+    expect(parseDecimalInput('')).toBeNaN();
+    expect(parseDecimalInput('  ')).toBeNaN();
+  });
 });
 
 describe('isNonNegativeFinite', () => {

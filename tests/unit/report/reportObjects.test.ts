@@ -84,6 +84,23 @@ describe('getReportObjectLabel', () => {
     expect(label).toBe('Route');
   });
 
+  it('reads the name from a column such as nom_1_gauche', () => {
+    const feature = new Feature({ nature: 'Route à 1 chaussée', nom_1_gauche: 'Rue de la Paix' });
+
+    const label = getReportObjectLabel(feature);
+
+    expect(label).toBe('Rue de la Paix');
+  });
+
+  it('does not take the number of lanes of a road for its name', () => {
+    // A BD TOPO road without name: "nombre_de_voies" contains "nom" but holds a count.
+    const feature = new Feature({ nom_collaboratif_gauche: null, nature: 'Route à 1 chaussée', nombre_de_voies: 2 });
+
+    const label = getReportObjectLabel(feature);
+
+    expect(label).toBe('Route à 1 chaussée');
+  });
+
   it('falls back to the first readable field, skipping technical ones', () => {
     const feature = new Feature({
       _gid: 'abc',
