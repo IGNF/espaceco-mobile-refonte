@@ -19,13 +19,16 @@ Dans `tests/unit/`, un dossier par domaine, un fichier `*.test.ts` par fichier t
 
 ```
 tests/unit/
-├── community/   # src/domain/community
-├── report/      # src/domain/report
+├── community/   # src/domain/community, src/features/community/utils
+├── infra/       # fonctions pures de src/infra
+├── map/         # src/features/map/utils et mappers : mesures, regroupements, couches, croquis
+├── report/      # src/domain/report, src/features/report/utils : objets, croquis envoyé, tracé GNSS
 ├── search/      # src/features/search/utils
-└── shared/      # src/shared/utils
+├── shared/      # src/shared/utils
+└── user/        # src/domain/user
 ```
 
-Les imports passent par l'alias `@/`, comme dans l'appli.
+Les imports passent par l'alias `@/`, comme dans l'appli. Les géométries OpenLayers (`ol/geom`, `ol/sphere`, `ol/proj`…) s'utilisent normalement dans les tests. En revanche, une vraie carte (`ol/Map`) a besoin d'un navigateur : une fonction qui la reçoit se teste avec un petit objet qui n'a que les méthodes appelées, ou dans un parcours Playwright.
 
 ### Quoi tester
 

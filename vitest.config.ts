@@ -10,6 +10,8 @@ export default defineConfig({
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    // @ign/mobile-core imports 'ol/style' without extension, which Node refuses: let Vite resolve it.
+    server: { deps: { inline: ['@ign/mobile-core'] } },
     // On GitHub Actions: errors shown on the code, and the list of the tests in the summary page of the run.
     reporters: process.env.GITHUB_ACTIONS
       ? ['default', ['github-actions', { jobSummary: { enabled: false } }], './tests/reporters/vitestSummaryReporter.ts']
