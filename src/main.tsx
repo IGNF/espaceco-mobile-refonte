@@ -8,8 +8,13 @@ import { initAppEvents } from './platform/app/events';
 import './styles/global.css';
 import { initDevice } from './platform/app/deviceInit';
 
+import { initAnalytics } from './analytics';
+
 const VITE_MODULE_RELOAD_RETRY_KEY = 'vite-module-reload-retry';
 const VITE_MODULE_RELOAD_RETRY_RESET_MS = 10000;
+const env = import.meta.env;
+
+initAnalytics(env.VITE_MATOMO_URL, env.VITE_MATOMO_SITE_ID);
 
 function resetViteModuleReloadRetry(): void {
   window.setTimeout(() => {
