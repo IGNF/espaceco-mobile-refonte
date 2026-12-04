@@ -12,3 +12,8 @@
   font-weight: 600;
   margin: 1.4rem 0 0;
 }
+
+.matomo-opt-out {
+  padding: 10px;
+  border: 1px solid #ccc;
+}

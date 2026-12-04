@@ -107,6 +107,10 @@ export function AboutPage({ isOpen, onClose }: AboutPageProps) {
             <Trans i18nKey="aboutGeneral.legals.contact.content" components={transComponents} />
           </p>
         </section>
+        <section className={styles.section}>
+          <div id="matomo-opt-out" className={styles['matomo-opt-out']}></div>
+          <script src="https://matomo.ign.fr/index.php?module=CoreAdminHome&action=optOutJS&divId=matomo-opt-out&language=auto&showIntro=1"></script>
+        </section>
       </main>
     </SlideUpPage>
   );
