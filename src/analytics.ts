@@ -7,6 +7,7 @@
 let enabled = false;
 
 export function initAnalytics(url: string, siteId: string) {
+
   enabled = Boolean(url && siteId);
   if (!enabled) {
     return;
@@ -23,4 +24,21 @@ export function initAnalytics(url: string, siteId: string) {
   script.async = true;
   script.src = baseUrl + "matomo.js";
   document.head.appendChild(script);
+}
+
+export function matomoOut(url: string, container: HTMLElement) {
+    // Inserted via the DOM API (not JSX) so the external script reliably executes:
+    // React does not guarantee execution of <script> tags rendered through JSX.
+    if (!container) return;
+
+    const script = document.createElement('script');
+    script.src =
+      url.endsWith("/") ? url + 'index.php?module=CoreAdminHome&action=optOutJS&divId=matomo-opt-out&language=auto&showIntro=1' : url + '/index.php?module=CoreAdminHome&action=optOutJS&divId=matomo-opt-out&language=auto&showIntro=1';
+    console.log(url);
+      script.async = true;
+    container.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
 }
