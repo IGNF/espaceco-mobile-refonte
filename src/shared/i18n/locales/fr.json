@@ -1233,6 +1233,10 @@
       "contact": {
         "title": "Nous contacter",
         "content": "Pour toute demande, merci d'utiliser le <contactLink>formulaire de contact de l'Espace Collaboratif IGN</contactLink>"
+      },
+      "matomo": {
+        "title": "Suivi Matomo",
+        "content": "Cette application utilise Matomo pour collecter des données anonymes sur l'utilisation de l'application afin d'améliorer ses fonctionnalités."
       }
     }
   },

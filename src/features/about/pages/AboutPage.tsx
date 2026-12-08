@@ -121,6 +121,10 @@ export function AboutPage({ isOpen, onClose }: AboutPageProps) {
           </p>
         </section>
         <section className={styles.section} ref={matomoOptOutContainerRef}>
+          <h3 className={styles.legalTitle}>{t('aboutGeneral.legals.matomo.title')}</h3>
+          <p className={typography.paragraph}>
+            <Trans i18nKey="aboutGeneral.legals.matomo.content" components={transComponents} />
+          </p>
           <div id="matomo-opt-out"></div>
         </section>
       </main>
