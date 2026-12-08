@@ -14,8 +14,10 @@ const VITE_MODULE_RELOAD_RETRY_KEY = 'vite-module-reload-retry';
 const VITE_MODULE_RELOAD_RETRY_RESET_MS = 10000;
 const env = import.meta.env;
 
-if (env.VITE_MATOMO_SITE_ID && env.VITE_MATOMO_URL) {
-  initAnalytics(env.VITE_MATOMO_URL, env.VITE_MATOMO_SITE_ID);
+let siteId = env.VITE_MATOMO_SITE_ID;
+let urlMatomo = env.VITE_MATOMO_URL;
+if (siteId && urlMatomo) {
+  initAnalytics(urlMatomo, siteId);
 }
 
 function resetViteModuleReloadRetry(): void {
