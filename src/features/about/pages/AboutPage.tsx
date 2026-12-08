@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { EXTERNAL_LINKS } from '@/shared/constants/externalLinks';
@@ -12,6 +12,8 @@ import screen from '@/shared/styles/screen.module.css';
 import typography from '@/shared/styles/typography.module.css';
 import styles from './AboutPage.module.css';
 
+import { matomoOut } from '@/features/../analytics';
+
 export interface AboutPageProps {
   isOpen: boolean;
   onClose: () => void;
@@ -20,6 +22,8 @@ export interface AboutPageProps {
 export function AboutPage({ isOpen, onClose }: AboutPageProps) {
   const { t } = useTranslation();
   const [version, setVersion] = useState<string>();
+  const matomoOptOutContainerRef = useRef<HTMLDivElement>(null);
+  const env = import.meta.env;
 
   useEffect(() => {
     let isActive = true;
@@ -31,6 +35,15 @@ export function AboutPage({ isOpen, onClose }: AboutPageProps) {
     return () => {
       isActive = false;
     };
+  }, []);
+
+  useEffect(() => {
+    // Inserted via the DOM API (not JSX) so the external script reliably executes:
+    // React does not guarantee execution of <script> tags rendered through JSX.
+    const container = matomoOptOutContainerRef.current;
+    if (!container || !env.VITE_MATOMO_URL) return;
+
+    matomoOut(env.VITE_MATOMO_URL, container);
   }, []);
 
   const transComponents = {
@@ -106,6 +119,13 @@ export function AboutPage({ isOpen, onClose }: AboutPageProps) {
           <p className={typography.paragraph}>
             <Trans i18nKey="aboutGeneral.legals.contact.content" components={transComponents} />
           </p>
+        </section>
+        <section className={styles.section} ref={matomoOptOutContainerRef}>
+          <h3 className={styles.legalTitle}>{t('aboutGeneral.legals.matomo.title')}</h3>
+          <p className={typography.paragraph}>
+            <Trans i18nKey="aboutGeneral.legals.matomo.content" components={transComponents} />
+          </p>
+          <div id="matomo-opt-out"></div>
         </section>
       </main>
     </SlideUpPage>

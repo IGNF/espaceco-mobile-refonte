@@ -54,6 +54,8 @@ jobs:
           [ -n "${{ secrets.VITE_APPLI }}" ] && echo "VITE_APPLI=${{ secrets.VITE_APPLI }}" >> .env || true
           [ -n "${{ secrets.VITE_APPLI_ID }}" ] && echo "VITE_APPLI_ID=${{ secrets.VITE_APPLI_ID }}" >> .env || true
           [ -n "${{ secrets.VITE_APPLI_NAME }}" ] && echo "VITE_APPLI_NAME=${{ secrets.VITE_APPLI_NAME }}" >> .env || true
+          [ -n "${{ secrets.VITE_MATOMO_URL }}" ] && echo "VITE_MATOMO_URL=${{ secrets.VITE_MATOMO_URL }}" >> .env || true
+          [ -n "${{ secrets.VITE_MATOMO_SITE_ID }}" ] && echo "VITE_MATOMO_SITE_ID=${{ secrets.VITE_MATOMO_SITE_ID }}" >> .env || true
 
       - name: Install dependencies
         run: npm ci
