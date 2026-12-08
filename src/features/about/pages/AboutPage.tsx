@@ -41,7 +41,7 @@ export function AboutPage({ isOpen, onClose }: AboutPageProps) {
     // Inserted via the DOM API (not JSX) so the external script reliably executes:
     // React does not guarantee execution of <script> tags rendered through JSX.
     const container = matomoOptOutContainerRef.current;
-    if (!container) return;
+    if (!container || !env.VITE_MATOMO_URL) return;
 
     matomoOut(env.VITE_MATOMO_URL, container);
   }, []);
