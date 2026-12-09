@@ -29,7 +29,7 @@ Le depot contient aussi les projets natifs iOS et Android generes par Capacitor 
 
 ## Prerequis
 
-- Node.js compatible avec Vite 7 et TypeScript 5.9.
+- Node.js 22.22 ou plus recent (minimum demande par lint-staged, utilise avant chaque commit).
 - npm.
 - Un acces SSH aux dependances privees IGN referencees dans `package.json`.
 - Pour les builds natifs : Xcode pour iOS, Android Studio pour Android, ainsi que les outils Capacitor habituels.
@@ -322,12 +322,28 @@ Les appels aux APIs natives doivent passer par `src/platform/` afin de garder le
 
 ## Tests et verification
 
-Aucun runner de tests dedie n'est configure dans `package.json` a ce stade. Pour valider une modification, lancer au minimum :
+Les tests unitaires (Vitest) et les parcours utilisateur (Playwright) sont decrits dans `tests/README.md`.
 
-```bash
-npm run lint
-npm run build
-```
+### Verifications avant chaque commit
+
+Un hook git, installe par `npm install` (husky et lint-staged), lance avant chaque commit :
+
+1. le lint des fichiers `.ts` et `.tsx` du commit ;
+2. le typecheck de tout le projet ;
+3. les tests unitaires.
+
+Le tout prend quelques secondes. Si une verification echoue, le commit est refuse :
+
+- les erreurs s'affichent sous le titre de leur etape (`=== 2/3 Verification des types ===`), avec le fichier et la ligne ;
+- un resume final liste ce qu'il faut corriger et la commande pour relancer la verification seule ;
+- corriger, ajouter les corrections (`git add`), puis relancer le commit.
+
+En cas d'urgence, `git commit --no-verify` saute ces verifications : la CI les relance de toute facon apres le push. Le script est dans `.husky/pre-commit`.
+
+- Le hook ne se lance pas (depot clone avant son ajout) : relancer `npm install`.
+- Un client git graphique ne trouve pas `npx` (Node installe avec nvm, par exemple) : voir [la doc de husky](https://typicode.github.io/husky/how-to.html#node-version-managers-and-guis).
+
+Les tests Playwright n'y sont pas, car ils sont trop lents pour un commit : les lancer avec `npm run test:e2e` avant un push qui touche aux ecrans, sinon la CI s'en charge.
 
 Pour les changements UI ou mobiles, verifier aussi le parcours concerne dans le navigateur via `npm run dev`, puis sur simulateur ou appareil avec les commandes Capacitor.
 

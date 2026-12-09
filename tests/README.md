@@ -11,6 +11,8 @@ npm run test:watch   # relance les tests à chaque sauvegarde
 
 La CI (`.github/workflows/ci.yml`) lance à chaque push le lint, le typecheck, les tests unitaires et le build, et en parallèle les tests Playwright.
 
+Avant chaque commit, un hook git lance déjà le lint, le typecheck et les tests unitaires, en quelques secondes : voir « Vérifications avant chaque commit » dans le `README.md` à la racine.
+
 La page **Summary** du run liste chaque test avec son résultat et sa durée, et affiche l'erreur des tests en échec. Ce résumé est écrit par les reporters de `tests/reporters/`.
 
 ### Où les mettre

@@ -29,7 +29,8 @@
     "open-android": "npx cap open android",
     "deploy:ios": "node ./scripts/deploy.js ios",
     "deploy:android": "node ./scripts/deploy.js android",
-    "deploy": "node ./scripts/deploy.js both"
+    "deploy": "node ./scripts/deploy.js both",
+    "prepare": "husky"
   },
   "dependencies": {
     "@capacitor-community/device": "^8.0.0",
@@ -86,10 +87,15 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.3.8",
     "vite-plugin-svgr": "^4.5.0",
     "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": "eslint"
   }
 }
