@@ -73,16 +73,16 @@ La première fois, installer le navigateur : `npx playwright install chromium`.
 
 ### Comment ça marche
 
-- **Build de test.** `npm run build:e2e` construit l'appli dans `dist-e2e/` avec `.env.e2e`. Les adresses des serveurs y finissent en `.test` : aucun vrai serveur ne peut répondre.
+- **Build de test.** `npm run build:e2e` construit l'appli dans `dist-e2e/` avec `.env.e2e`. Les adresses des serveurs y finissent en `.test` : aucun vrai serveur ne peut répondre. `.env.e2e` redéfinit toutes les variables du `.env` : le `.env` local ne change pas le build de test, identique à celui de la CI. Une variable ajoutée au `.env` doit donc l'être aussi dans `.env.e2e`.
 - **Pas de SSO.** `signIn()` écrit une session valide dans le `localStorage`, comme le ferait une vraie connexion (Capacitor Preferences y range ses valeurs avec le préfixe `CapacitorStorage.`). L'appli la restaure au démarrage. `signIn(page, { accessTokenExpired: true })` simule un téléphone resté inutilisé : l'appli doit renouveler son jeton auprès du SSO (`SSO_URL/token`).
 - **Faux serveurs.** `mockServers()` répond aux appels de l'API collaborative avec les données de `support/testData.ts`. Tout autre appel reçoit une erreur 404. Un test peut ajouter ses propres réponses avec `page.route(...)` :
   - pour une adresse à laquelle `mockServers()` ne répond pas, avant ou après `openHome()` ;
   - pour remplacer une réponse de `mockServers()` (une erreur 503 par exemple), après `mockServers()` : la dernière route déclarée l'emporte (voir `serverOutage.spec.ts`).
-- **Pas de réseau.** `route.abort('internetdisconnected')` simule un téléphone sans réseau sur une requête.
+- **Pas de réseau.** `route.abort('internetdisconnected')` simule un téléphone sans réseau sur une requête. `page.context().setOffline(true)` coupe tout le réseau. Le code de l'appli (`dist-e2e/assets/`) est alors lu sur le disque par `mockServers()`, comme sur un téléphone où l'appli est installée. Sans ça, un morceau de code chargé tard, comme la géolocalisation de Capacitor sur la machine plus lente de la CI, ne se chargerait pas, et l'appli se rechargerait sans réseau.
 - **Données déjà sur le téléphone.** `storeReports()` range des brouillons dans le `localStorage` avant le démarrage, comme s'ils avaient été enregistrés plus tôt.
 - **Temps simulé.** `page.clock.install()` puis `page.clock.fastForward('02:00:00')` font passer deux heures en un instant, par exemple pour faire expirer la session.
 - **Position GPS simulée.** Le téléphone est à l'IGN, à Saint-Mandé (`playwright.config.ts`).
-- **Faux Matomo.** `.env.e2e` fait pointer Matomo vers `https://matomo.test/` : le vrai `matomo.js` ne se charge jamais, donc les commandes de suivi restent dans `window._paq`, où les tests les lisent. Le `.env` local ne change pas le build de test.
+- **Faux Matomo.** `.env.e2e` fait pointer Matomo vers `https://matomo.test/` : le vrai `matomo.js` ne se charge jamais, donc les commandes de suivi restent dans `window._paq`, où les tests les lisent.
 
 ```
 tests/e2e/

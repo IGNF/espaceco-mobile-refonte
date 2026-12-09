@@ -10,6 +10,9 @@ export const SSO_URL = 'https://sso.test/realms/ign/protocol/openid-connect';
 
 const APP_URL = 'http://127.0.0.1:4174';
 
+// The app built for the tests by "npm run build:e2e", in the project folder where the tests run.
+const APP_FILES_DIR = 'dist-e2e';
+
 interface MockOptions {
   // The user returned by /users/me. Its profile holds the report themes.
   user?: typeof testUser;
@@ -18,12 +21,20 @@ interface MockOptions {
 /**
  * Answers every request sent outside the app with fake data, so the tests never call a real server.
  * Requests without a mock get a 404.
+ * The code of the app is read from the disk, like on a phone where the app is installed: it keeps loading
+ * when a test cuts the network with setOffline(). Otherwise, a part of the code loaded late (like the
+ * geolocation of Capacitor, on a slow machine) would fail, and the app would reload without network.
  */
 export async function mockServers(page: Page, { user = testUser }: MockOptions = {}): Promise<void> {
   // Set on the browser context: the routes of the page always take precedence over it,
   // so a test can mock a request before or after calling this function.
   await page.context().route('**/*', async (route) => {
-    if (route.request().url().startsWith(APP_URL)) {
+    const url = route.request().url();
+    if (url.startsWith(`${APP_URL}/assets/`)) {
+      await route.fulfill({ path: `${APP_FILES_DIR}${new URL(url).pathname}` });
+      return;
+    }
+    if (url.startsWith(APP_URL)) {
       await route.continue();
       return;
     }
