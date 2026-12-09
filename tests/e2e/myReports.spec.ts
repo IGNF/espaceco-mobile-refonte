@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { API_URL, openHome, storeReports } from './support/app';
+import { API_URL, openHome, readStoredReports, storeReports } from './support/app';
 import { draftReport, roadTheme, serverReport, userWithThemes } from './support/testData';
 
 async function openMyReports(page: Page): Promise<void> {
@@ -16,13 +16,6 @@ async function openDraftForm(page: Page, reportId: number): Promise<void> {
   await page.getByRole('button', { name: 'Modifier', exact: true }).click();
 }
 
-/**
- * Reads the reports saved on the phone, keyed by report id.
- */
-async function readStoredReports(page: Page): Promise<Record<string, { comment: string }>> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('CapacitorStorage.ESPACE_CO_REPORTS') ?? '{}'));
-}
-
 test.beforeEach(async ({ page }) => {
   await storeReports(page, [
     draftReport(1001, 'Route barrée par des travaux'),
@@ -30,6 +23,7 @@ test.beforeEach(async ({ page }) => {
   ]);
 });
 
+// Cahier de recette : 5.4a Envoyer (liste des signalements)
 test('lists the drafts saved on the phone', async ({ page }) => {
   await openMyReports(page);
 
@@ -39,6 +33,7 @@ test('lists the drafts saved on the phone', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Envoyer (2)' })).toBeEnabled();
 });
 
+// Cahier de recette : 5.3e Modifier
 test('reopens a draft with the values chosen before', async ({ page }) => {
   await openDraftForm(page, 1001);
 
@@ -49,6 +44,7 @@ test('reopens a draft with the values chosen before', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Commentaire' })).toHaveValue('Route barrée par des travaux');
 });
 
+// Cahier de recette : 5.3e Modifier
 test('saves the changes made to a draft', async ({ page }) => {
   await openDraftForm(page, 1001);
 
@@ -61,6 +57,7 @@ test('saves the changes made to a draft', async ({ page }) => {
   expect(Object.keys(await readStoredReports(page))).toEqual(['1001', '1002']);
 });
 
+// Cahier de recette : 5.3f Supprimer
 test('deletes a draft', async ({ page }) => {
   await openMyReports(page);
   await page.getByRole('button', { name: /Signalement n°1001/ }).click();
@@ -75,6 +72,7 @@ test('deletes a draft', async ({ page }) => {
   expect(Object.keys(await readStoredReports(page))).toEqual(['1002']);
 });
 
+// Cahier de recette : 5.4a Envoyer
 test('sends all the drafts', async ({ page }) => {
   let nextServerId = 9001;
   await page.route(`${API_URL}/reports`, async (route) => {
@@ -91,6 +89,7 @@ test('sends all the drafts', async ({ page }) => {
   expect(await readStoredReports(page)).toEqual({});
 });
 
+// Cahier de recette : 5.4b Envoyer (hors connexion)
 test('keeps the drafts when the network is down', async ({ page }) => {
   await page.route(`${API_URL}/reports`, async (route) => {
     await route.abort('internetdisconnected');
@@ -107,6 +106,7 @@ test('keeps the drafts when the network is down', async ({ page }) => {
   expect(Object.keys(await readStoredReports(page))).toEqual(['1001', '1002']);
 });
 
+// Cahier de recette : 5.3f Supprimer
 test('empties the list', async ({ page }) => {
   await openMyReports(page);
 

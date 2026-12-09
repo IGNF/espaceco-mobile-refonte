@@ -85,17 +85,26 @@ La première fois, installer le navigateur : `npx playwright install chromium`.
 ```
 tests/e2e/
 ├── support/
-│   ├── app.ts           # openHome, signIn, mockServers, storeReports, skipFirstLaunchScreens
-│   └── testData.ts      # utilisateur, guichet, thème Voirie, brouillons et réponses de l'API
-├── startup.spec.ts      # bienvenue, connexion, choix du groupe
-├── session.spec.ts      # renouvellement du jeton, session refusée ou expirée
-├── serverOutage.spec.ts # bandeau de panne de l'Espace collaboratif
-├── layers.spec.ts       # panneau des couches
-├── report.spec.ts       # création, brouillon et envoi d'un signalement, envoi sans réseau
-├── myReports.spec.ts    # Mes signalements : modifier, supprimer, envoyer, vider la liste
-├── matomo.spec.ts       # mesure d'audience au démarrage, refus du suivi dans À propos
-└── search.spec.ts       # recherche d'adresse et par coordonnées
+│   ├── app.ts             # openHome, signIn, mockServers, storeReports, readStoredReports, storeDisplayMode
+│   └── testData.ts        # utilisateur, guichet, thème Voirie, brouillons et réponses de l'API
+├── startup.spec.ts        # bienvenue, connexion, choix du groupe
+├── account.spec.ts        # déconnexion, persistance de la session, perte de réseau, Mon compte
+├── session.spec.ts        # renouvellement du jeton, session refusée ou expirée
+├── serverOutage.spec.ts   # bandeau de panne de l'Espace collaboratif
+├── settings.spec.ts       # modes d'affichage des menus, boutons de la carte, maintenance
+├── layers.spec.ts         # panneau des couches, fonds de carte, WMS externe, changement de guichet
+├── report.spec.ts         # création, brouillon et envoi d'un signalement, envoi sans réseau
+├── reportCreation.spec.ts # annuler, déplacer, appui long, attributs, thème lié à une table, changer de groupe
+├── myReports.spec.ts      # Mes signalements : modifier, supprimer, envoyer, vider la liste
+├── groupReports.spec.ts   # Signalements du groupe : consulter, cloner, répondre, filtrer
+├── search.spec.ts         # recherche d'adresse et par coordonnées
+├── parcelSearch.spec.ts   # recherche de parcelle
+└── matomo.spec.ts         # mesure d'audience au démarrage, refus du suivi dans À propos
 ```
+
+### Cahier de recette
+
+`tests/CAHIER_DE_RECETTE.md` indique, cas par cas, ce que les tests couvrent, ce qui reste à faire à la main et les bugs trouvés. Chaque test porte en commentaire le cas qu'il couvre : `// Cahier de recette : 5.1a Créer (simple)`.
 
 ### Écrire un parcours
 

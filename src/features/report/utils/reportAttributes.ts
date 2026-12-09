@@ -288,6 +288,64 @@ export function getReportAttributeOptions(attribute: CommunityThemeAttribute): R
   return Object.entries(attribute.values).map(([label, value]) => ({ value, label }));
 }
 
+/**
+ * The label of an attribute: the title of its column when the theme is linked to a table.
+ */
+export function getReportAttributeLabel(attribute: CommunityThemeAttribute): string {
+  return attribute.original?.title ?? attribute.name;
+}
+
+/**
+ * An attribute must be filled when the theme says so, or when its table column refuses empty values.
+ */
+export function isReportAttributeRequired(attribute: CommunityThemeAttribute): boolean {
+  return attribute.mandatory === true || attribute.original?.nullable === false;
+}
+
+export interface ReportAttributeError {
+  /** Key of the message in "reports.createOrEdit.form.validation". */
+  messageKey: 'fieldRequired' | 'invalidInteger' | 'invalidDecimal' | 'minLength' | 'maxLength' | 'min' | 'max';
+  /** The limit shown in the message. */
+  limit?: number;
+}
+
+/**
+ * Checks the value typed for an attribute, with the constraints of its table column if it has one.
+ * Returns null when the value is valid.
+ */
+export function getReportAttributeError(
+  attribute: CommunityThemeAttribute,
+  value: string
+): ReportAttributeError | null {
+  const column = attribute.original;
+
+  if (!value.trim()) {
+    return isReportAttributeRequired(attribute) ? { messageKey: 'fieldRequired' } : null;
+  }
+
+  if (attribute.type === 'integer' && !/^-?\d+$/.test(value)) {
+    return { messageKey: 'invalidInteger' };
+  }
+  if (attribute.type === 'double' && !/^-?\d+(\.\d+)?$/.test(value)) {
+    return { messageKey: 'invalidDecimal' };
+  }
+
+  if (typeof column?.min_length === 'number' && value.length < column.min_length) {
+    return { messageKey: 'minLength', limit: column.min_length };
+  }
+  if (typeof column?.max_length === 'number' && value.length > column.max_length) {
+    return { messageKey: 'maxLength', limit: column.max_length };
+  }
+  if (typeof column?.min_value === 'number' && Number(value) < column.min_value) {
+    return { messageKey: 'min', limit: column.min_value };
+  }
+  if (typeof column?.max_value === 'number' && Number(value) > column.max_value) {
+    return { messageKey: 'max', limit: column.max_value };
+  }
+
+  return null;
+}
+
 export function buildDefaultReportAttributeValues(
   attributes: CommunityThemeAttribute[]
 ): Record<string, string> {

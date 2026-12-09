@@ -21,6 +21,7 @@ interface UseGroupReportsResult {
   error: Error | null;
   hasMore: boolean;
   loadMore: () => Promise<AppReport[]>;
+  replaceReport: (updatedReport: AppReport) => void;
 }
 
 export function useGroupReports(options: UseGroupReportsOptions = {}): UseGroupReportsResult {
@@ -129,6 +130,11 @@ export function useGroupReports(options: UseGroupReportsOptions = {}): UseGroupR
     return fetchReports(pageRef.current, true);
   }, [fetchReports]);
 
+  // Puts back in the list a report changed from its page (after a reply), without asking the API again.
+  const replaceReport = useCallback((updatedReport: AppReport) => {
+    setReports(prev => prev.map(report => report.id === updatedReport.id ? updatedReport : report));
+  }, []);
+
   return {
     reports,
     isLoading,
@@ -136,5 +142,6 @@ export function useGroupReports(options: UseGroupReportsOptions = {}): UseGroupR
     error,
     hasMore,
     loadMore,
+    replaceReport,
   };
 }

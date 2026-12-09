@@ -6,6 +6,17 @@ import type {
 
 export type CommunityAttributeType = 'text' | 'list' | 'checkbox' | 'date' | 'integer' | 'double';
 
+// For a theme linked to a table: the column of the table, with its title and its constraints.
+export interface CommunityThemeAttributeColumn {
+  name: string;
+  title?: string;
+  nullable?: boolean;
+  min_length?: number | null;
+  max_length?: number | null;
+  min_value?: number | null;
+  max_value?: number | null;
+}
+
 export interface CommunityThemeAttribute {
   name: string;
   type: CommunityAttributeType;
@@ -13,6 +24,7 @@ export interface CommunityThemeAttribute {
   // For 'list' type: a list of values, or an object whose keys are the labels and whose values are the stored values.
   values?: string[] | Record<string, string>;
   default?: string; // "0"/"1" for checkbox, text for others
+  original?: CommunityThemeAttributeColumn;
 }
 
 export interface CommunityThemeConfig {

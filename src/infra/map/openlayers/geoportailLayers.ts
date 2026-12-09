@@ -196,3 +196,21 @@ export function createGeoportailLayerGroup(
     layers,
   });
 }
+
+/**
+ * Replaces the background layers with new ones, built with the capabilities of the Géoplateforme.
+ * The new layers keep the display chosen by the user (visibility and opacity).
+ */
+export function refreshGeoportailLayerGroup(group: LayerGroup): void {
+  const previousLayers = group.getLayers().getArray().slice();
+  const nextLayers = createGeoportailLayerGroup().getLayers().getArray().slice();
+
+  // Both lists are built from the same layer names, in the same order.
+  nextLayers.forEach((layer, index) => {
+    layer.setVisible(previousLayers[index].getVisible());
+    layer.setOpacity(previousLayers[index].getOpacity());
+  });
+
+  group.getLayers().clear();
+  group.getLayers().extend(nextLayers);
+}

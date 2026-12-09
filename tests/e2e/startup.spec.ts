@@ -16,6 +16,7 @@ test('shows the welcome page on first launch, then the login page', async ({ pag
   await expect(page.getByText('Connectez-vous', { exact: true })).toBeVisible();
 });
 
+// Cahier de recette : 1.1 Connexion via l'API-v4 et plus
 test('asks to log in when there is no session', async ({ page }) => {
   await skipFirstLaunchScreens(page);
 
@@ -25,6 +26,7 @@ test('asks to log in when there is no session', async ({ page }) => {
   await expect(page.getByText('Connectez-vous', { exact: true })).toBeVisible();
 });
 
+// Cahier de recette : 1.1 Connexion via l'API-v4 et plus
 test('opens the map after confirming the active group', async ({ page }) => {
   await signIn(page);
 

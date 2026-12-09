@@ -87,6 +87,30 @@ export async function storeReports(page: Page, reports: { id: number }[]): Promi
   }, reportsById);
 }
 
+interface StoredReport {
+  comment: string;
+  attributes: Record<string, string>;
+}
+
+/**
+ * Reads the reports saved on the phone, keyed by report id.
+ */
+export async function readStoredReports(page: Page): Promise<Record<string, StoredReport>> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('CapacitorStorage.ESPACE_CO_REPORTS') ?? '{}'));
+}
+
+// The menu display modes as the app stores them: "advanced" is the "Confirmé" mode.
+export type DisplayMode = 'beginner' | 'advanced' | 'expert';
+
+/**
+ * Puts the menus in a display mode before the app starts, as if the user had chosen it earlier.
+ */
+export async function storeDisplayMode(page: Page, displayMode: DisplayMode): Promise<void> {
+  await page.addInitScript(({ key, displayMode }) => {
+    localStorage.setItem(key, displayMode);
+  }, { key: `CapacitorStorage.ESPACE_CO_DISPLAY_MODE_${testUser.id}`, displayMode });
+}
+
 /**
  * Opens the app with a session and waits for the map page.
  */

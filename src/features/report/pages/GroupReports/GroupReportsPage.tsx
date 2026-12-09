@@ -47,7 +47,7 @@ export function GroupReportsPage({
   const { t } = useTranslation();
   const { activeCommunity, isLoading: isCommunityLoading } = useCommunity();
   const [filters, setFilters] = useState<ReportFilters>({});
-  const { reports, isLoading, isLoadingMore, error, hasMore, loadMore } = useGroupReports({ filters });
+  const { reports, isLoading, isLoadingMore, error, hasMore, loadMore, replaceReport } = useGroupReports({ filters });
   const [selectedReport, setSelectedReport] = useState<AppReport | null>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDetailsNavigationLoading, setIsDetailsNavigationLoading] = useState(false);
@@ -97,6 +97,11 @@ export function GroupReportsPage({
   const handleDetailsBack = useCallback(() => {
     setSelectedReport(null);
   }, []);
+
+  const handleReplySuccess = useCallback((updatedReport: AppReport) => {
+    setSelectedReport(updatedReport);
+    replaceReport(updatedReport);
+  }, [replaceReport]);
 
   const handleDetailsClose = useCallback(() => {
     setSelectedReport(null);
@@ -265,7 +270,7 @@ export function GroupReportsPage({
         report={selectedReport}
         onBack={handleDetailsBack}
         onClose={handleDetailsClose}
-        onReplySuccess={(updatedReport) => setSelectedReport(updatedReport)}
+        onReplySuccess={handleReplySuccess}
         map={map}
         vectorLayers={vectorLayers}
         onSearchPanelVisibilityChange={onSearchPanelVisibilityChange}

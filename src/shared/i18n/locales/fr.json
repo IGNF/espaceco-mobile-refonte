@@ -952,6 +952,10 @@
           "fieldRequired": "Ce champ est obligatoire",
           "invalidInteger": "Veuillez saisir un nombre entier",
           "invalidDecimal": "Veuillez saisir un nombre decimal",
+          "minLength": "Le texte ne doit pas faire moins de {{value}} caractères",
+          "maxLength": "Le texte ne doit pas faire plus de {{value}} caractères",
+          "min": "La valeur ne doit pas être inférieure à {{value}}",
+          "max": "La valeur ne doit pas être supérieure à {{value}}",
           "traceRequired": "Veuillez ajouter une trace avant d'envoyer"
         }
       },

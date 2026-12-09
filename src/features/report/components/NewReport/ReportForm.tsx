@@ -4,7 +4,11 @@ import { Button } from '@/shared/ui/Button';
 import { AttachmentSection } from '@/features/report/components/NewReport/AttachmentSection';
 import type { UseReportFormReturn } from '@/features/report/hooks/useReportForm';
 import type { CommunityThemeAttribute } from '@/domain/community/models';
-import { getReportAttributeOptions } from '@/features/report/utils/reportAttributes';
+import {
+  getReportAttributeLabel,
+  getReportAttributeOptions,
+  isReportAttributeRequired,
+} from '@/features/report/utils/reportAttributes';
 import type { Position } from '@/platform/device/geolocation';
 import { getGeometryLabelKeyFromType } from '@/shared/utils/geometry';
 import type LineString from 'ol/geom/LineString';
@@ -158,12 +162,29 @@ export function ReportForm({
     const value = form.attributeValues[attr.name] ?? '';
     const error = form.errors[attr.name];
     const fieldId = `attr-${attr.name.replace(/\s+/g, '-').toLowerCase()}`;
+    const label = getReportAttributeLabel(attr);
+    const required = isReportAttributeRequired(attr);
 
     switch (attr.type) {
+      case 'text':
+        return (
+          <div key={attr.name} className={inputs.field}>
+            {renderLabel(label, required, fieldId)}
+            <input
+              id={fieldId}
+              type="text"
+              className={`${inputs.input} ${error ? inputs.inputError : ''}`}
+              value={value}
+              onChange={e => form.setAttributeValue(attr.name, e.target.value)}
+            />
+            {renderError(error)}
+          </div>
+        );
+
       case 'list':
         return (
           <div key={attr.name} className={inputs.field}>
-            {renderLabel(attr.name, attr.mandatory, fieldId)}
+            {renderLabel(label, required, fieldId)}
             <select
               id={fieldId}
               className={`${inputs.select} ${error ? inputs.inputError : ''}`}
@@ -183,7 +204,7 @@ export function ReportForm({
         return (
           <div key={attr.name} className={styles.checkboxField}>
             <Checkbox
-              label={attr.name}
+              label={label}
               checked={value === '1'}
               onChange={checked => form.setAttributeValue(attr.name, checked ? '1' : '0')}
             />
@@ -194,7 +215,7 @@ export function ReportForm({
       case 'date':
         return (
           <div key={attr.name} className={inputs.field}>
-            {renderLabel(attr.name, attr.mandatory, fieldId)}
+            {renderLabel(label, required, fieldId)}
             <input
               id={fieldId}
               type="date"
@@ -209,7 +230,7 @@ export function ReportForm({
       case 'integer':
         return (
           <div key={attr.name} className={inputs.field}>
-            {renderLabel(attr.name, attr.mandatory, fieldId)}
+            {renderLabel(label, required, fieldId)}
             <input
               id={fieldId}
               type="number"
@@ -225,7 +246,7 @@ export function ReportForm({
       case 'double':
         return (
           <div key={attr.name} className={inputs.field}>
-            {renderLabel(attr.name, attr.mandatory, fieldId)}
+            {renderLabel(label, required, fieldId)}
             <input
               id={fieldId}
               type="number"
@@ -351,7 +372,7 @@ export function ReportForm({
       {/* Theme */}
       <div className={styles.section}>
         <div className={inputs.field}>
-          {renderLabel(t('reports.createOrEdit.form.theme'), true, 'theme-select')}
+          {renderLabel(t('reports.createOrEdit.form.theme'), form.themes.length > 0, 'theme-select')}
           <select
             id="theme-select"
             className={`${inputs.select} ${form.errors.theme ? inputs.inputError : ''}`}

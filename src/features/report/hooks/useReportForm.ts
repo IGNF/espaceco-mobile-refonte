@@ -23,6 +23,7 @@ import { getReportSyncState, setReportSyncState } from '@/features/report/utils/
 import {
   buildDefaultReportAttributeValues,
   extractAvailableReportThemes,
+  getReportAttributeError,
 } from '@/features/report/utils/reportAttributes';
 import { useCommunity } from '@/features/community/hooks/useCommunity';
 
@@ -451,35 +452,23 @@ export function useReportForm({
       valid = false;
     }
 
-    // Theme is required
-    if (!selectedTheme) {
+    // A theme is required, unless the group offers none (or the user has no group).
+    if (!selectedTheme && themes.length > 0) {
       newErrors.theme = t('reports.createOrEdit.form.validation.themeRequired');
       valid = false;
     }
 
-    // Validate mandatory attributes
     for (const attr of currentAttributes) {
-      if (!attr.mandatory) continue;
-      const value = attributeValues[attr.name] ?? '';
-      if (!value.trim()) {
-        newErrors[attr.name] = t('reports.createOrEdit.form.validation.fieldRequired');
-        valid = false;
-        continue;
-      }
-
-      if (attr.type === 'integer' && !/^-?\d+$/.test(value)) {
-        newErrors[attr.name] = t('reports.createOrEdit.form.validation.invalidInteger');
-        valid = false;
-      }
-      if (attr.type === 'double' && !/^-?\d+(\.\d+)?$/.test(value)) {
-        newErrors[attr.name] = t('reports.createOrEdit.form.validation.invalidDecimal');
+      const error = getReportAttributeError(attr, attributeValues[attr.name] ?? '');
+      if (error) {
+        newErrors[attr.name] = t(`reports.createOrEdit.form.validation.${error.messageKey}`, { value: error.limit });
         valid = false;
       }
     }
 
     setErrors(newErrors);
     return valid;
-  }, [attributeValues, currentAttributes, position, selectedTheme, t]);
+  }, [attributeValues, currentAttributes, position, selectedTheme, t, themes.length]);
 
   const buildReport = useCallback((status: ReportStatus): Report => {
     if (!position) {

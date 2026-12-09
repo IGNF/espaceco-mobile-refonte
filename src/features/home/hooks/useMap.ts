@@ -30,6 +30,7 @@ import {
   initGeoportailCapabilities,
   createGeoportailLayerGroup,
   hasGeoportailCapabilities,
+  refreshGeoportailLayerGroup,
 } from "@/infra/map/openlayers/geoportailLayers";
 import { findLayerGroupByName } from "@/infra/map/openlayers/layerGroups";
 
@@ -702,13 +703,7 @@ export function useMap(options: UseMapOptions = {}): UseMapReturn {
       const group = findLayerGroupByName(currentMap, 'geoportailGroup');
       if (!group) return;
 
-      const isVisible = group.getVisible();
-      const nextLayers = createGeoportailLayerGroup().getLayers().getArray().slice();
-      group.getLayers().clear();
-      for (const layer of nextLayers) {
-        group.getLayers().push(layer);
-      }
-      group.setVisible(isVisible);
+      refreshGeoportailLayerGroup(group);
       geoportailCapabilitiesMissingRef.current = false;
     })();
 
