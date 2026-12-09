@@ -11,6 +11,9 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "build:e2e": "vite build --mode e2e --outDir dist-e2e",
+    "preview:e2e": "vite preview --mode e2e --outDir dist-e2e --host 127.0.0.1 --port 4174 --strictPort",
+    "test:e2e": "playwright test",
     "preview": "vite preview",
     "selectapp": "node ./scripts/selectapp.js && npm run build",
     "selectapp:naviforest": "node ./scripts/selectapp.js --naviforest && npm run build",
@@ -73,6 +76,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^24.10.1",
     "@types/ol-ext": "npm:@siedlerchr/types-ol-ext@^3.6.8",
     "@types/react": "^19.2.5",

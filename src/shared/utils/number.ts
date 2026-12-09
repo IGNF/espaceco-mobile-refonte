@@ -26,6 +26,8 @@ export function readFiniteNumber(value: unknown, fallback: number): number {
 }
 
 export function parseDecimalInput(value: string): number {
+  // Number('') is 0: an emptied field must be refused, not saved as 0.
+  if (value.trim() === '') return NaN
   return Number(value.replace(',', '.'))
 }
 

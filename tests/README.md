@@ -9,7 +9,9 @@ npm test             # lance tous les tests une fois (c'est ce que fait la CI)
 npm run test:watch   # relance les tests à chaque sauvegarde
 ```
 
-La CI (`.github/workflows/ci.yml`) lance le lint, le typecheck, les tests et le build à chaque push.
+La CI (`.github/workflows/ci.yml`) lance à chaque push le lint, le typecheck, les tests unitaires et le build, et en parallèle les tests Playwright.
+
+La page **Summary** du run liste chaque test avec son résultat et sa durée, et affiche l'erreur des tests en échec. Ce résumé est écrit par les reporters de `tests/reporters/`.
 
 ### Où les mettre
 
@@ -17,17 +19,20 @@ Dans `tests/unit/`, un dossier par domaine, un fichier `*.test.ts` par fichier t
 
 ```
 tests/unit/
-├── community/   # src/domain/community
-├── report/      # src/domain/report
+├── community/   # src/domain/community, src/features/community/utils
+├── infra/       # fonctions pures de src/infra
+├── map/         # src/features/map/utils et mappers : mesures, regroupements, couches, croquis
+├── report/      # src/domain/report, src/features/report/utils : objets, croquis envoyé, tracé GNSS
 ├── search/      # src/features/search/utils
-└── shared/      # src/shared/utils
+├── shared/      # src/shared/utils
+└── user/        # src/domain/user
 ```
 
-Les imports passent par l'alias `@/`, comme dans l'appli.
+Les imports passent par l'alias `@/`, comme dans l'appli. Les géométries OpenLayers (`ol/geom`, `ol/sphere`, `ol/proj`…) s'utilisent normalement dans les tests. En revanche, une vraie carte (`ol/Map`) a besoin d'un navigateur : une fonction qui la reçoit se teste avec un petit objet qui n'a que les méthodes appelées, ou dans un parcours Playwright.
 
 ### Quoi tester
 
-En priorité la logique pure de `src/domain/` et des dossiers `utils/` : conversions de données de l'API, validations de formulaire, calculs. Les composants React et les parcours complets seront couverts plus tard par des tests Playwright, sur le modèle de Cartes IGN.
+En priorité la logique pure de `src/domain/` et des dossiers `utils/` : conversions de données de l'API, validations de formulaire, calculs. Les écrans et les parcours complets sont couverts par les tests Playwright ci-dessous.
 
 ### La règle : un bug corrigé = un test
 
@@ -48,5 +53,75 @@ describe('toNumber', () => {
   it('reads numeric strings', () => {
     expect(toNumber('12.5')).toBe(12.5);
   });
+});
+```
+
+## Tests Playwright (parcours utilisateur)
+
+Les tests Playwright ouvrent l'appli dans Chromium, en taille téléphone, et cliquent comme un utilisateur : un test = un parcours du cahier de recette. Ils suivent le modèle de Cartes IGN.
+
+```bash
+npm run test:e2e                         # build de test + tous les parcours (c'est ce que fait la CI)
+npx playwright test tests/e2e/report.spec.ts   # un seul fichier
+npx playwright test --ui                 # mode interactif : on voit chaque étape
+npx playwright show-report               # rapport du dernier lancement
+```
+
+La première fois, installer le navigateur : `npx playwright install chromium`.
+
+### Comment ça marche
+
+- **Build de test.** `npm run build:e2e` construit l'appli dans `dist-e2e/` avec `.env.e2e`. Les adresses des serveurs y finissent en `.test` : aucun vrai serveur ne peut répondre.
+- **Pas de SSO.** `signIn()` écrit une session valide dans le `localStorage`, comme le ferait une vraie connexion (Capacitor Preferences y range ses valeurs avec le préfixe `CapacitorStorage.`). L'appli la restaure au démarrage. `signIn(page, { accessTokenExpired: true })` simule un téléphone resté inutilisé : l'appli doit renouveler son jeton auprès du SSO (`SSO_URL/token`).
+- **Faux serveurs.** `mockServers()` répond aux appels de l'API collaborative avec les données de `support/testData.ts`. Tout autre appel reçoit une erreur 404. Un test peut ajouter ses propres réponses avec `page.route(...)` :
+  - pour une adresse à laquelle `mockServers()` ne répond pas, avant ou après `openHome()` ;
+  - pour remplacer une réponse de `mockServers()` (une erreur 503 par exemple), après `mockServers()` : la dernière route déclarée l'emporte (voir `serverOutage.spec.ts`).
+- **Pas de réseau.** `route.abort('internetdisconnected')` simule un téléphone sans réseau sur une requête.
+- **Données déjà sur le téléphone.** `storeReports()` range des brouillons dans le `localStorage` avant le démarrage, comme s'ils avaient été enregistrés plus tôt.
+- **Temps simulé.** `page.clock.install()` puis `page.clock.fastForward('02:00:00')` font passer deux heures en un instant, par exemple pour faire expirer la session.
+- **Position GPS simulée.** Le téléphone est à l'IGN, à Saint-Mandé (`playwright.config.ts`).
+
+```
+tests/e2e/
+├── support/
+│   ├── app.ts           # openHome, signIn, mockServers, storeReports, skipFirstLaunchScreens
+│   └── testData.ts      # utilisateur, guichet, thème Voirie, brouillons et réponses de l'API
+├── startup.spec.ts      # bienvenue, connexion, choix du groupe
+├── session.spec.ts      # renouvellement du jeton, session refusée ou expirée
+├── serverOutage.spec.ts # bandeau de panne de l'Espace collaboratif
+├── layers.spec.ts       # panneau des couches
+├── report.spec.ts       # création, brouillon et envoi d'un signalement, envoi sans réseau
+├── myReports.spec.ts    # Mes signalements : modifier, supprimer, envoyer, vider la liste
+└── search.spec.ts       # recherche d'adresse et par coordonnées
+```
+
+### Écrire un parcours
+
+- Trouver les éléments comme un utilisateur : `getByRole('button', { name: 'Envoyer' })`, `getByText(...)`, `getByRole('textbox', { name: 'Commentaire' })`. Les classes CSS sont générées par les CSS modules : ne pas les utiliser.
+- Laisser Playwright attendre : `await expect(...).toBeVisible()` réessaie tout seul pendant 5 secondes. Jamais de `waitForTimeout`.
+- La carte est un canvas : Playwright ne voit pas ce qui est dessiné dessus. Vérifier plutôt ce qui change autour (panneau, formulaire, message, requête envoyée).
+- Pour trouver le nom d'un élément, lancer `npx playwright test --ui` et pointer l'élément : Playwright propose le sélecteur.
+
+### Quand un test échoue en CI
+
+Ouvrir le run dans l'onglet **Actions** de GitHub. La page **Summary** donne le test en échec et son erreur, souvent suffisante pour comprendre.
+
+Sinon, télécharger l'artefact `playwright-report` en bas de cette page, puis ouvrir `index.html` : chaque test échoué y est rejoué étape par étape, avec captures d'écran et requêtes réseau.
+
+Un test marqué ⚠️ **instable** a échoué puis réussi au second essai : la CI passe, mais le test ou l'écran a un problème de timing à corriger.
+
+### Exemple
+
+```ts
+import { expect, test } from '@playwright/test';
+
+import { openHome } from './support/app';
+
+test('opens the layers panel', async ({ page }) => {
+  await openHome(page);
+
+  await page.getByRole('button', { name: 'Couches' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Mes couches' })).toBeVisible();
 });
 ```

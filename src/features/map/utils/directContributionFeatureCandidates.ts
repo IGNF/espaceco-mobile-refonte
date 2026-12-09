@@ -8,7 +8,8 @@ import { getUid } from 'ol/util';
 import type { DirectContributionFeatureCandidate } from '@/features/map/types/directContributionFeatureCandidate';
 import { getCommunityLayerKey } from '@/shared/utils/layerKey';
 
-const PRIMARY_LABEL_PROPERTY_NAME_REGEX = /(nom|name|label|titre|title)/i;
+// "nom" must be a whole word of the column name: "nombre_de_voies" holds a count, not a name.
+const PRIMARY_LABEL_PROPERTY_NAME_REGEX = /(name|label|titre|title|(^|_)nom($|_))/i;
 const SECONDARY_LABEL_PROPERTY_NAME_REGEX = /nature/i;
 
 function toCandidateText(candidate: unknown): string | null {

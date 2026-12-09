@@ -10,7 +10,8 @@ export const REPORT_FEATURE_KIND_PROP = '__espaceco_report_feature_kind';
 
 export type ReportFeatureKind = 'object' | 'sketch';
 
-const LABEL_PROPERTY_NAME_REGEX = /name|nom|label/i;
+// "nom" must be a whole word of the column name: "nombre_de_voies" holds a count, not a name.
+const LABEL_PROPERTY_NAME_REGEX = /name|label|(^|_)nom($|_)/i;
 const KEY_PROPERTY_NAME_REGEX = /(^|_)(id|gid|fid|objectid|numero|num|code|reference|ref)($|_)/i;
 const NATURE_PROPERTY_NAME_REGEX = /^nature$/i;
 

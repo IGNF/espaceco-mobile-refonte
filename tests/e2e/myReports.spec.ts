@@ -1,0 +1,119 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { API_URL, openHome, storeReports } from './support/app';
+import { draftReport, roadTheme, serverReport, userWithThemes } from './support/testData';
+
+async function openMyReports(page: Page): Promise<void> {
+  await openHome(page, { user: userWithThemes([roadTheme]) });
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Signalements', exact: true }).click();
+  await page.getByRole('button', { name: /^Mes signalements/ }).click();
+}
+
+async function openDraftForm(page: Page, reportId: number): Promise<void> {
+  await openMyReports(page);
+  await page.getByRole('button', { name: new RegExp(`Signalement n°${reportId}`) }).click();
+  await page.getByRole('button', { name: 'Modifier', exact: true }).click();
+}
+
+/**
+ * Reads the reports saved on the phone, keyed by report id.
+ */
+async function readStoredReports(page: Page): Promise<Record<string, { comment: string }>> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('CapacitorStorage.ESPACE_CO_REPORTS') ?? '{}'));
+}
+
+test.beforeEach(async ({ page }) => {
+  await storeReports(page, [
+    draftReport(1001, 'Route barrée par des travaux'),
+    draftReport(1002, 'Panneau de signalisation tombé'),
+  ]);
+});
+
+test('lists the drafts saved on the phone', async ({ page }) => {
+  await openMyReports(page);
+
+  await expect(page.getByText('2 signalements', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Signalement n°1001/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Signalement n°1002/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Envoyer (2)' })).toBeEnabled();
+});
+
+test('reopens a draft with the values chosen before', async ({ page }) => {
+  await openDraftForm(page, 1001);
+
+  await expect(page.getByRole('heading', { name: 'Modifier le signalement' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Theme *' }).getByRole('option', { selected: true })).toHaveText('Voirie');
+  await expect(page.getByRole('combobox', { name: 'Etat' })).toHaveValue('construction');
+  await expect(page.getByRole('combobox', { name: 'Nature *' })).toHaveValue('Chemin');
+  await expect(page.getByRole('textbox', { name: 'Commentaire' })).toHaveValue('Route barrée par des travaux');
+});
+
+test('saves the changes made to a draft', async ({ page }) => {
+  await openDraftForm(page, 1001);
+
+  await page.getByRole('textbox', { name: 'Commentaire' }).fill('Route rouverte à la circulation');
+  await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();
+
+  await expect(page.getByText('Signalement enregistré dans les brouillons')).toBeVisible();
+  await expect.poll(async () => (await readStoredReports(page))['1001'].comment).toBe('Route rouverte à la circulation');
+  // The draft is updated, not saved a second time.
+  expect(Object.keys(await readStoredReports(page))).toEqual(['1001', '1002']);
+});
+
+test('deletes a draft', async ({ page }) => {
+  await openMyReports(page);
+  await page.getByRole('button', { name: /Signalement n°1001/ }).click();
+
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await expect(page.getByText('Supprimer le signalement n°1001')).toBeVisible();
+  // The confirmation opens above the report, so its "Supprimer" button is the last one of the page.
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+
+  await expect(page.getByText('1 signalement', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Signalement n°1001/ })).toBeHidden();
+  expect(Object.keys(await readStoredReports(page))).toEqual(['1002']);
+});
+
+test('sends all the drafts', async ({ page }) => {
+  let nextServerId = 9001;
+  await page.route(`${API_URL}/reports`, async (route) => {
+    await route.fulfill({ json: serverReport(nextServerId, 'Envoyé depuis la liste') });
+    nextServerId += 1;
+  });
+  await openMyReports(page);
+
+  await page.getByRole('button', { name: 'Envoyer (2)' }).click();
+
+  await expect(page.getByRole('button', { name: /Signalement n°9001/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Signalement n°9002/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Envoyer (0)' })).toBeDisabled();
+  expect(await readStoredReports(page)).toEqual({});
+});
+
+test('keeps the drafts when the network is down', async ({ page }) => {
+  await page.route(`${API_URL}/reports`, async (route) => {
+    await route.abort('internetdisconnected');
+  });
+  await openMyReports(page);
+
+  await page.getByRole('button', { name: 'Envoyer (2)' }).click();
+
+  const failures = page.getByRole('alert');
+  await expect(failures).toContainText("2 signalements n'ont pas pu être envoyés");
+  await expect(failures).toContainText('Signalement n°1001 : Réseau indisponible');
+  await expect(failures).toContainText('Signalement n°1002 : Réseau indisponible');
+  await expect(page.getByRole('button', { name: 'Envoyer (2)' })).toBeEnabled();
+  expect(Object.keys(await readStoredReports(page))).toEqual(['1001', '1002']);
+});
+
+test('empties the list', async ({ page }) => {
+  await openMyReports(page);
+
+  await page.getByRole('button', { name: 'Vider la liste' }).click();
+  await page.getByRole('button', { name: 'Tous les signalements' }).click();
+  await page.getByRole('button', { name: 'Nettoyer' }).click();
+
+  await expect(page.getByText('Aucun signalement enregistré')).toBeVisible();
+  expect(await readStoredReports(page)).toEqual({});
+});
