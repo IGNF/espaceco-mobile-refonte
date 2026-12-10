@@ -70,7 +70,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | 5.1j Créer (thème lié à une table) | ✅ | `report`, `reportCreation` : titres des colonnes, libellés des listes, valeurs par défaut, valeurs manquantes, longueurs et limites | La forme de ces thèmes dans l'API est supposée d'après l'ancienne appli, à vérifier sur la qualif (thème 375) |
 | 5.1k Créer (croquis) | ✋ | | Dessin sur la carte |
 | 5.2a Consulter (simple) | ✋ | | Appui sur un signalement de la carte |
-| 5.2b Consulter (liste) | ✅ | `groupReports` | Centrage de la carte. L'étape 5 (légendes du guichet) n'est pas couverte |
+| 5.2b Consulter (liste) | ✅ | `groupReports` : fiche, réponses (repliées à l'ouverture, la plus récente d'abord) | Centrage de la carte. L'étape 5 (légendes du guichet) n'est pas couverte. La forme des réponses dans l'API est supposée d'après l'ancienne appli, à vérifier sur la qualif |
 | 5.3a Avancé (lier un objet) | ✋ | | Sélection d'objets sur la carte |
 | 5.3b Avancé (lier un objet WMS) | ✋ | | Sélection d'objets sur la carte |
 | 5.3c Avancé (lier une trace GPS) | ✋ | | GNSS réel |
@@ -83,7 +83,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | 5.6a, 5.6b, 5.6c Visualiser | ✋ | | Comparaison avec le site web, signalements dessinés sur la carte |
 | 5.7a à 5.7d Filtrer | ✅ | `groupReports` : thème, statut, « Mes signalements », date, plusieurs filtres, effacement | Les filtres s'appliquent à la liste « Signalements du groupe », pas à la carte. Seuls 4 statuts sont proposés (question pour la MOA) |
 | 5.8a Répondre | 🟡 | `groupReports` : statuts proposés, réponse obligatoire | La réponse part tout de suite : plus d'« Enregistrer » ni de réponse en attente. 9 statuts proposés au lieu de 6 |
-| 5.8b Valider | ✅ | `groupReports` : réponse, nouveau statut dans la fiche et dans la liste | Seul le nombre de réponses s'affiche, pas leur texte |
+| 5.8b Valider | ✅ | `groupReports` : réponse, nouveau statut dans la fiche et dans la liste | |
 | 5.8c Répondre avec conflit | ✋ | | Réponse croisée avec le site web |
 | 5.9 Cloner | ✅ | `groupReports` | Le clone devient un brouillon sans ouvrir de formulaire, et garde la position d'origine |
 | 5.10 Y aller | ✋ | | Application de navigation du téléphone |

@@ -14,7 +14,19 @@ export interface ReportExtraData {
   [key: string]: unknown;
 }
 
+// A reply made to a report, by a member of its group
+export interface ReportReply {
+  id: number;
+  authorName: string;
+  title: string;
+  content: string;
+  // Status of the report set by this reply
+  status: ReportStatus;
+  date: Date;
+}
+
 export interface AppReport extends Report {
+  replies?: ReportReply[];
   extraData?: ReportExtraData;
 }
 
