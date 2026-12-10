@@ -96,6 +96,9 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | 6.1a Affichage d'un guichet | ✅ | `layers` : couches du nouveau groupe, groupe proposé pour un signalement | Œil du bloc Guichet |
 | 6.1b Consultation d'objets vecteur | ✋ | | Sélection d'objets sur la carte |
 | 6.2b à 6.2f Modifier, annuler, champs dépendants | ✋ | | Édition d'objets sur la carte (automatisable plus tard en simulant les WFS) |
+| Contribution directe, envoi de plus de 40 modifications | ✅ | `directContribution` : brouillon de 45 modifications envoyé en deux transactions (40 + 5) | L'API n'accepte que 40 actions par transaction. Vérifier une fois sur la qualif que 40 actions passent |
+| Contribution directe, modification envoyée après un redémarrage | ✅ | `directContribution` : objet touché sur la carte, nom modifié, appli rechargée puis envoi avec le nouveau nom ; brouillon enregistré sans la liste des champs modifiés (mobile-core 1.0.7 et avant) | Bug corrigé dans mobile-core 1.0.8 : la modification partait sans les champs modifiés |
+| Contribution directe, conflits à l'envoi | ✅ | `directContribution` : seule la transaction en conflit reste dans le brouillon, « Forcer » puis nouvel envoi avec l'empreinte du serveur ; conflits de deux transactions dans une seule fenêtre | Conflit réel provoqué depuis le site web : sur la qualif |
 
 ## 7. BDUni et hors ligne
 
