@@ -12,7 +12,14 @@ const fallenSignReport = { ...serverReport(501, 'Panneau de signalisation tombé
 const groupReports = [filledPotholeReport, roadClosedReport, fallenSignReport];
 
 // The reply of the user, and the report as the API sends it back once validated.
-const reply = { id: 1, author: { id: testUser.id, username: testUser.username }, title: '', content: 'Travaux terminés, route rouverte' };
+const reply = {
+  id: 1,
+  author: { id: testUser.id, username: testUser.username },
+  title: '',
+  content: 'Travaux terminés, route rouverte',
+  status: 'valid',
+  date: '2026-12-02T14:00:00+01:00',
+};
 const roadClosedReportAfterReply = { ...roadClosedReport, status: 'valid', replies: [reply] };
 
 async function openGroupReports(page: Page): Promise<void> {
@@ -95,6 +102,64 @@ test('opens a report of the list and goes back to the list', async ({ page }) =>
 
   await expect(page.getByRole('heading', { name: 'Fiche du signalement' })).toBeHidden();
   await expect(page.getByText('3 signalements', { exact: true })).toBeVisible();
+});
+
+// Cahier de recette : 5.2b Consulter (liste)
+test('shows the replies of a report when unfolded, the most recent first', async ({ page }) => {
+  // The API sends the replies from the oldest to the most recent.
+  const firstReply = {
+    id: 1,
+    author: { id: 43, username: 'collegue' },
+    title: '',
+    content: 'Travaux prévus jusqu\'à vendredi',
+    status: 'pending',
+    date: '2026-12-01T09:00:00+01:00',
+  };
+  const answeredReport = { ...roadClosedReport, status: 'valid', replies: [firstReply, reply] };
+  await page.route(`${API_URL}/reports?*`, async (route) => {
+    await route.fulfill({ json: [filledPotholeReport, answeredReport, fallenSignReport] });
+  });
+
+  await openReport(page, 502);
+
+  const details = reportDetails(page);
+  await expect(details.getByText('2 réponses')).toBeVisible();
+  // The replies are folded at first, so they do not hide the buttons of the report.
+  const repliesButton = details.getByRole('button', { name: 'Détail des réponses' });
+  await expect(repliesButton).toHaveAttribute('aria-expanded', 'false');
+  const replies = details.getByRole('listitem');
+  await expect(replies).toHaveCount(0);
+
+  await repliesButton.click();
+
+  await expect(repliesButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(replies).toHaveCount(2);
+  await expect(replies.nth(0)).toContainText(testUser.username);
+  await expect(replies.nth(0)).toContainText('02/12/2026 14:00:00');
+  await expect(replies.nth(0)).toContainText('Pris en compte');
+  await expect(replies.nth(0)).toContainText('Travaux terminés, route rouverte');
+  await expect(replies.nth(1)).toContainText('collegue');
+  await expect(replies.nth(1)).toContainText('En cours de traitement');
+  await expect(replies.nth(1)).toContainText('Travaux prévus jusqu\'à vendredi');
+});
+
+// Cahier de recette : 5.2b Consulter (liste)
+test('folds the replies again on the next report', async ({ page }) => {
+  const answeredReport = { ...roadClosedReport, replies: [reply] };
+  const answeredNextReport = { ...fallenSignReport, replies: [{ ...reply, id: 2 }] };
+  await page.route(`${API_URL}/reports?*`, async (route) => {
+    await route.fulfill({ json: [filledPotholeReport, answeredReport, answeredNextReport] });
+  });
+  await openReport(page, 502);
+  const details = reportDetails(page);
+  await details.getByRole('button', { name: 'Détail des réponses' }).click();
+  await expect(details.getByRole('listitem')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Signalement suivant' }).click();
+
+  await expect(details.getByText('du signalement n°501')).toBeVisible();
+  await expect(details.getByRole('button', { name: 'Détail des réponses' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(details.getByRole('listitem')).toHaveCount(0);
 });
 
 // Cahier de recette : 5.2b Consulter (liste)
@@ -188,7 +253,9 @@ test('validates a report with a reply and a closing status', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Répondre au signalement' })).toBeHidden();
   const details = reportDetails(page);
   await expect(details.getByText('Pris en compte', { exact: true })).toBeVisible();
-  await expect(details.getByText('1 réponse(s)')).toBeVisible();
+  await expect(details.getByText('1 réponse', { exact: true })).toBeVisible();
+  await details.getByRole('button', { name: 'Détail des réponses' }).click();
+  await expect(details.getByRole('listitem')).toContainText('Travaux terminés, route rouverte');
 });
 
 // Cahier de recette : 5.8b Valider un signalement
@@ -204,7 +271,7 @@ test('shows the new status in the list after a reply', async ({ page }) => {
   await page.getByPlaceholder('Saisissez votre réponse...').fill('Travaux terminés, route rouverte');
   await page.getByRole('combobox').selectOption('Pris en compte');
   await page.getByRole('button', { name: 'Envoyer la réponse' }).click();
-  await expect(reportDetails(page).getByText('1 réponse(s)')).toBeVisible();
+  await expect(reportDetails(page).getByText('1 réponse', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Back' }).click();
 
@@ -212,7 +279,7 @@ test('shows the new status in the list after a reply', async ({ page }) => {
   await expect(reportRow.getByLabel('Status: valid')).toBeVisible();
   await reportRow.click();
   await expect(reportDetails(page).getByText('Pris en compte', { exact: true })).toBeVisible();
-  await expect(reportDetails(page).getByText('1 réponse(s)')).toBeVisible();
+  await expect(reportDetails(page).getByText('1 réponse', { exact: true })).toBeVisible();
 });
 
 // Cahier de recette : 5.7a Filtrer par thème
