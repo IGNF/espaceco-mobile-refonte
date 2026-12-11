@@ -13,7 +13,7 @@ La CI (`.github/workflows/ci.yml`) lance à chaque push le lint, le typecheck, l
 
 Avant chaque commit, un hook git lance déjà le lint, le typecheck et les tests unitaires, en quelques secondes : voir « Vérifications avant chaque commit » dans le `README.md` à la racine.
 
-La page **Summary** du run liste chaque test avec son résultat et sa durée, et affiche l'erreur des tests en échec. Ce résumé est écrit par les reporters de `tests/reporters/`.
+La page **Summary** du run liste chaque test avec son résultat et sa durée, et affiche l'erreur des tests en échec. Pour les tests Playwright, elle donne aussi le résultat de chaque cas du cahier de recette et un lien vers le rapport complet. Ce résumé est écrit par les reporters de `tests/reporters/`.
 
 ### Où les mettre
 
@@ -107,7 +107,15 @@ tests/e2e/
 
 ### Cahier de recette
 
-`tests/CAHIER_DE_RECETTE.md` indique, cas par cas, ce que les tests couvrent, ce qui reste à faire à la main et les bugs trouvés. Chaque test porte en commentaire le cas qu'il couvre : `// Cahier de recette : 5.1a Créer (simple)`.
+`tests/CAHIER_DE_RECETTE.md` indique, cas par cas, ce que les tests couvrent, ce qui reste à faire à la main et les bugs trouvés.
+
+Chaque test indique le cas qu'il vérifie avec `testBookCase()`, en reprenant le nom du cas dans le cahier :
+
+```ts
+test('saves a draft report on the phone', testBookCase('5.1a Créer (simple)'), async ({ page }) => {
+```
+
+La page **Summary** du run en tire un tableau « Résultat par cas » (✅, ❌ ou ⚠️ pour chaque cas), et le rapport HTML affiche le cas sur la page de chaque test. Un test qui ne correspond à aucun cas du cahier n'en a pas : le résumé les compte à part.
 
 ### Écrire un parcours
 
@@ -118,9 +126,16 @@ tests/e2e/
 
 ### Quand un test échoue en CI
 
-Ouvrir le run dans l'onglet **Actions** de GitHub. La page **Summary** donne le test en échec et son erreur, souvent suffisante pour comprendre.
+Ouvrir le run dans l'onglet **Actions** de GitHub. La page **Summary** donne le test en échec, son erreur et le cas du cahier concerné : c'est souvent suffisant pour comprendre.
 
-Sinon, télécharger l'artefact `playwright-report` en bas de cette page, puis ouvrir `index.html` : chaque test échoué y est rejoué étape par étape, avec captures d'écran et requêtes réseau.
+Sinon, le lien **Télécharger le rapport**, en bas de la page Summary, donne le rapport HTML. Pour chaque test en échec, il contient :
+
+- une capture d'écran de la page au moment de l'échec ;
+- la trace du premier essai : chaque action, la page avant et après, la console et le réseau.
+
+Pour l'ouvrir, dézipper puis lancer `npx playwright show-report <dossier>`. Sans Node, `index.html` s'ouvre directement et montre les erreurs et les captures, et une trace s'ouvre en déposant son fichier (`data/<nom>.zip`) sur https://trace.playwright.dev.
+
+En local, le même rapport est dans `playwright-report/` après `npm run test:e2e` : `npx playwright show-report` l'ouvre.
 
 Un test marqué ⚠️ **instable** a échoué puis réussi au second essai : la CI passe, mais le test ou l'écran a un problème de timing à corriger.
 

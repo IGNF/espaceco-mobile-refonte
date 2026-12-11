@@ -13,7 +13,10 @@ export default defineConfig({
     : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    // A failed test leaves, in the HTML report, a screenshot of the page and a trace of its first run:
+    // every action, the page before and after it, the console and the network.
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-first-failure',
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
     // The phone is at IGN, in Saint-Mandé.

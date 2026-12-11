@@ -1,6 +1,6 @@
 # Cahier de recette et tests automatiques
 
-Correspondance entre le cahier de recette (export Squash TM du 4 décembre 2026) et les tests Playwright de `tests/e2e/`. Chaque test automatique porte en commentaire le cas qu'il couvre : `// Cahier de recette : 5.1a Créer (simple)`.
+Correspondance entre le cahier de recette (export Squash TM du 4 décembre 2026) et les tests Playwright de `tests/e2e/`. Chaque test automatique indique le cas qu'il couvre avec `testBookCase('5.1a Créer (simple)')`, et la page **Summary** de chaque run GitHub Actions donne le résultat de chaque cas.
 
 Le cahier décrit encore l'ancienne application. Les tests suivent l'intention de chaque cas et l'adaptent aux écrans actuels ; la colonne « Écarts » liste ce qui a changé, pour aider à mettre le cahier à jour.
 

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { openHome } from './support/app';
+import { testBookCase } from './support/testBook';
 
 const COMPLETION_URL = 'https://data.geopf.fr/geocodage/completion';
 const REVERSE_URL = 'https://data.geopf.fr/geocodage/reverse';
@@ -63,8 +64,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-// Cahier de recette : 2.3 Recherche de parcelle
-test('only lets the user type a commune at first', async ({ page }) => {
+test('only lets the user type a commune at first', testBookCase('2.3 Recherche de parcelle'), async ({ page }) => {
   await openParcelSearch(page);
 
   await expect(page.getByRole('searchbox', { name: 'Choisir une commune' })).toBeEditable();
@@ -73,8 +73,7 @@ test('only lets the user type a commune at first', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Numéro' })).not.toBeEditable();
 });
 
-// Cahier de recette : 2.3 Recherche de parcelle
-test('lists the parcels of the commune once it is chosen', async ({ page }) => {
+test('lists the parcels of the commune once it is chosen', testBookCase('2.3 Recherche de parcelle'), async ({ page }) => {
   await openParcelSearch(page);
   const parcelRequest = page.waitForRequest(`${PARCEL_SEARCH_URL}?*`);
 
@@ -90,8 +89,7 @@ test('lists the parcels of the commune once it is chosen', async ({ page }) => {
   await expect(page.getByRole('listitem').filter({ hasText: '94067-000-000-AC0007' })).toBeVisible();
 });
 
-// Cahier de recette : 2.3 Recherche de parcelle
-test('keeps the parcels of the section typed', async ({ page }) => {
+test('keeps the parcels of the section typed', testBookCase('2.3 Recherche de parcelle'), async ({ page }) => {
   await openParcelSearch(page);
   await chooseSaintMande(page);
   const otherSectionParcel = page.getByRole('listitem').filter({ hasText: '94067-000-000-AC0007' });
@@ -103,8 +101,7 @@ test('keeps the parcels of the section typed', async ({ page }) => {
   await expect(page.getByRole('listitem').filter({ hasText: '94067-000-000-AB0012' })).toBeVisible();
 });
 
-// Cahier de recette : 2.3 Recherche de parcelle
-test('closes the list once a parcel is chosen', async ({ page }) => {
+test('closes the list once a parcel is chosen', testBookCase('2.3 Recherche de parcelle'), async ({ page }) => {
   await openParcelSearch(page);
   await chooseSaintMande(page);
   const parcel = page.getByRole('listitem').filter({ hasText: '94067-000-000-AB0012' });

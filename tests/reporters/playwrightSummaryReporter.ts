@@ -2,6 +2,9 @@ import type { FullConfig, FullResult, Reporter, Suite, TestCase } from '@playwri
 
 import { writeGithubSummary, type SummaryStatus, type SummaryTest } from './githubSummary';
 
+// Must match TEST_BOOK_ANNOTATION in tests/e2e/support/testBook.ts.
+const TEST_BOOK_ANNOTATION = 'Cahier de recette';
+
 // Playwright calls "expected" a test that passed and "unexpected" a test that failed.
 const STATUSES: Record<ReturnType<TestCase['outcome']>, SummaryStatus> = {
   expected: 'passed',
@@ -29,7 +32,7 @@ export default class PlaywrightSummaryReporter implements Reporter {
         name: testFile.title,
         tests: testFile.allTests().map(toSummaryTest),
       })),
-      failureHelp: 'Captures et traces : télécharger l’artefact **playwright-report** en bas de cette page, puis ouvrir `index.html`.',
+      failureHelp: 'Capture d’écran et trace de chaque test en échec : voir **Rapport Playwright** en bas de cette page.',
     });
   }
 }
@@ -42,5 +45,8 @@ function toSummaryTest(test: TestCase): SummaryTest {
     status: STATUSES[test.outcome()],
     duration: lastAttempt?.duration ?? 0,
     error: lastAttempt?.error?.message,
+    testBookCases: test.annotations
+      .filter((annotation) => annotation.type === TEST_BOOK_ANNOTATION)
+      .map((annotation) => annotation.description ?? ''),
   };
 }

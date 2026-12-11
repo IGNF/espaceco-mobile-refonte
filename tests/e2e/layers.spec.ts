@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { API_URL, mockServers, openHome, signIn } from './support/app';
 import { COMMUNITY_ID, testUser } from './support/testData';
+import { testBookCase } from './support/testBook';
 
 // Names of the background layers in the Géoplateforme. The app uses them as keys for its choices.
 const PLAN_IGN = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
@@ -133,8 +134,7 @@ test('closes the layers panel', async ({ page }) => {
   await expect(title).toBeHidden();
 });
 
-// Cahier de recette : 4.1a Affichage des couches
-test('hides every background layer with the eye of the "Fonds de Carte" group', async ({ page }) => {
+test('hides every background layer with the eye of the "Fonds de Carte" group', testBookCase('4.1a Affichage des couches'), async ({ page }) => {
   await openHome(page);
   await page.getByRole('button', { name: 'Couches' }).click();
 
@@ -148,8 +148,7 @@ test('hides every background layer with the eye of the "Fonds de Carte" group', 
   await expect(page.getByRole('button', { name: 'Masquer la couche' })).toHaveCount(0);
 });
 
-// Cahier de recette : 4.1b Gérer le bloc "Fonds de carte"
-test('lists the background layers of the group with the IGN ones', async ({ page }) => {
+test('lists the background layers of the group with the IGN ones', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {
   await mockServers(page);
   // mockServers already answers the layers of the group: the route set after it takes precedence.
   await page.route(`${API_URL}/communities/${COMMUNITY_ID}/layers?*`, async (route) => {
@@ -175,8 +174,7 @@ test('lists the background layers of the group with the IGN ones', async ({ page
   await groupLayerTiles;
 });
 
-// Cahier de recette : 4.1b Gérer le bloc "Fonds de carte"
-test('keeps the opacity chosen for a background layer', async ({ page }) => {
+test('keeps the opacity chosen for a background layer', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {
   await openHome(page);
   await openBackgroundLayers(page);
 
@@ -186,8 +184,7 @@ test('keeps the opacity chosen for a background layer', async ({ page }) => {
   expect((await readLayersConfiguration(page)).geoportailLayerState.opacity[PLAN_IGN]).toBe(1);
 });
 
-// Cahier de recette : 4.1b Gérer le bloc "Fonds de carte"
-test('hides the "Fonds de Carte" group when all its layers are hidden', async ({ page }) => {
+test('hides the "Fonds de Carte" group when all its layers are hidden', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {
   await openHome(page);
   await openBackgroundLayers(page);
 
@@ -200,8 +197,7 @@ test('hides the "Fonds de Carte" group when all its layers are hidden', async ({
   await expect.poll(async () => (await readLayersConfiguration(page)).groupVisibility.geoservices).toBe(false);
 });
 
-// Cahier de recette : 4.1b Gérer le bloc "Fonds de carte"
-test('shows the "Fonds de Carte" group again when one of its layers is shown', async ({ page }) => {
+test('shows the "Fonds de Carte" group again when one of its layers is shown', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {
   await openHome(page);
   await openBackgroundLayers(page);
   await layer(page, 'Plan IGN').getByRole('button', { name: 'Masquer la couche' }).click();
@@ -219,8 +215,7 @@ test('shows the "Fonds de Carte" group again when one of its layers is shown', a
   await expect(layerGroup(page, 'Fonds de Carte').getByRole('button', { name: 'Masquer toutes les couches du groupe' })).toBeVisible();
 });
 
-// Cahier de recette : 4.1b Gérer le bloc "Fonds de carte"
-test('keeps the choice of each background layer while the group is hidden', async ({ page }) => {
+test('keeps the choice of each background layer while the group is hidden', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {
   await openHome(page);
   await openBackgroundLayers(page);
   await layer(page, 'Photographies aériennes').getByRole('button', { name: 'Afficher la couche' }).click();
@@ -244,8 +239,7 @@ test('keeps the choice of each background layer while the group is hidden', asyn
   await expect(layer(page, 'Cartes IGN').getByRole('button', { name: 'Afficher la couche' })).toBeVisible();
 });
 
-// Cahier de recette : 4.2f Persistance des choix d'affichage
-test('keeps the display choices after the app is reopened', async ({ page }) => {
+test('keeps the display choices after the app is reopened', testBookCase("4.2f Persistance des choix d'affichage"), async ({ page }) => {
   await openHome(page);
   await openBackgroundLayers(page);
   await layer(page, 'Photographies aériennes').getByRole('button', { name: 'Afficher la couche' }).click();
@@ -266,8 +260,7 @@ test('keeps the display choices after the app is reopened', async ({ page }) => 
   await expect(layer(page, 'Cartes IGN').getByRole('button', { name: 'Afficher la couche' })).toBeVisible();
 });
 
-// Cahier de recette : 4.3b Affichage d'un WMS externe
-test('adds a layer of an external WMS server to "Mes flux"', async ({ page }) => {
+test('adds a layer of an external WMS server to "Mes flux"', testBookCase("4.3b Affichage d'un WMS externe"), async ({ page }) => {
   await page.route(`${WMS_URL}?SERVICE=WMS&REQUEST=GetCapabilities`, async (route) => {
     await route.fulfill({ contentType: 'text/xml', body: wmsCapabilities });
   });
@@ -292,8 +285,7 @@ test('adds a layer of an external WMS server to "Mes flux"', async ({ page }) =>
   ]);
 });
 
-// Cahier de recette : 6.1a Affichage d'un guichet
-test('shows the guichet of the group chosen in "Mes groupes"', async ({ page }) => {
+test('shows the guichet of the group chosen in "Mes groupes"', testBookCase("6.1a Affichage d'un guichet"), async ({ page }) => {
   await page.route(`${API_URL}/communities/2`, async (route) => {
     await route.fulfill({ json: secondCommunity });
   });

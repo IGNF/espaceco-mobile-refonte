@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { API_URL, openHome, readStoredReports, storeReports } from './support/app';
 import { COMMUNITY_ID, draftReport, roadTheme, serverReport, testUser, userWithThemes } from './support/testData';
+import { testBookCase } from './support/testBook';
 
 const lightingTheme = {
   theme: 'Eclairage',
@@ -122,8 +123,7 @@ async function openReportsMenu(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Signalements', exact: true }).click();
 }
 
-// Cahier de recette : 5.1a Créer (simple)
-test('counts the new draft in the menu and lists it in my reports', async ({ page }) => {
+test('counts the new draft in the menu and lists it in my reports', testBookCase('5.1a Créer (simple)'), async ({ page }) => {
   // One draft is already on the phone.
   await storeReports(page, [draftReport(1001, 'Route barrée par des travaux')]);
   await openNewReport(page, userWithThemes([roadTheme, lightingTheme]));
@@ -141,8 +141,7 @@ test('counts the new draft in the menu and lists it in my reports', async ({ pag
   await expect(page.getByRole('button', { name: /Signalement n°.*Eclairage/ })).toBeVisible();
 });
 
-// Cahier de recette : 5.1c Créer (annuler)
-test('saves nothing when the new report is cancelled', async ({ page }) => {
+test('saves nothing when the new report is cancelled', testBookCase('5.1c Créer (annuler)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([roadTheme]));
   await page.getByRole('combobox', { name: 'Theme *' }).selectOption('Voirie');
   await page.getByRole('combobox', { name: 'Nature *' }).selectOption('Chemin');
@@ -156,8 +155,7 @@ test('saves nothing when the new report is cancelled', async ({ page }) => {
   expect(await readStoredReports(page)).toEqual({});
 });
 
-// Cahier de recette : 5.1d Créer (déplacer)
-test('moves the new report to the point chosen on the map', async ({ page }) => {
+test('moves the new report to the point chosen on the map', testBookCase('5.1d Créer (déplacer)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([roadTheme]));
   // The position is shown as "longitude, latitude".
   const position = page.getByText(/^\d+\.\d{6}, \d+\.\d{6}$/);
@@ -179,8 +177,7 @@ test('moves the new report to the point chosen on the map', async ({ page }) => 
   await expect(position).not.toHaveText(PHONE_POSITION);
 });
 
-// Cahier de recette : 5.1e Créer (pointé)
-test('offers to create a report where the map is long pressed', async ({ page }) => {
+test('offers to create a report where the map is long pressed', testBookCase('5.1e Créer (pointé)'), async ({ page }) => {
   await openHome(page, { user: userWithThemes([roadTheme]) });
   // The mouse presses the map itself: wait until the loading screen no longer covers it.
   await expect(page.getByText("Chargement de l'application...")).toBeHidden();
@@ -199,8 +196,7 @@ test('offers to create a report where the map is long pressed', async ({ page })
   await expect(position).not.toHaveText(PHONE_POSITION);
 });
 
-// Cahier de recette : 5.1g Créer (thème 2)
-test('offers no theme in a group without themes and still saves the draft', async ({ page }) => {
+test('offers no theme in a group without themes and still saves the draft', testBookCase('5.1g Créer (thème 2)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([]));
 
   await expect(page.getByRole('combobox', { name: 'Theme', exact: true }).getByRole('option')).toHaveText(['Choisir un theme']);
@@ -212,8 +208,7 @@ test('offers no theme in a group without themes and still saves the draft', asyn
   expect(draft.comment).toBe('Panneau de signalisation tombé');
 });
 
-// Cahier de recette : 5.1i Créer (attributs)
-test('shows the attributes of the theme with their default values', async ({ page }) => {
+test('shows the attributes of the theme with their default values', testBookCase('5.1i Créer (attributs)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([emptyTheme, completeTheme]));
   const themeField = page.getByRole('combobox', { name: 'Theme *' });
 
@@ -234,8 +229,7 @@ test('shows the attributes of the theme with their default values', async ({ pag
   await expect(page.getByRole('spinbutton', { name: 'Double (3.4)' })).toHaveValue('3.4');
 });
 
-// Cahier de recette : 5.1i Créer (attributs)
-test('refuses letters in the number attributes', async ({ page }) => {
+test('refuses letters in the number attributes', testBookCase('5.1i Créer (attributs)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([completeTheme]));
   await page.getByRole('combobox', { name: 'Theme *' }).selectOption('Complet');
 
@@ -246,8 +240,7 @@ test('refuses letters in the number attributes', async ({ page }) => {
   await expect(page.getByRole('spinbutton', { name: 'Double (3.4)' })).toHaveValue('3.4');
 });
 
-// Cahier de recette : 5.1i Créer (attributs)
-test('saves the attribute values in the draft', async ({ page }) => {
+test('saves the attribute values in the draft', testBookCase('5.1i Créer (attributs)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([completeTheme]));
   await page.getByRole('combobox', { name: 'Theme *' }).selectOption('Complet');
 
@@ -276,8 +269,7 @@ test('saves the attribute values in the draft', async ({ page }) => {
   });
 });
 
-// Cahier de recette : 5.1j Créer (thème lié à une table)
-test('shows the list labels and the default values of a theme linked to a table', async ({ page }) => {
+test('shows the list labels and the default values of a theme linked to a table', testBookCase('5.1j Créer (thème lié à une table)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([tableTheme]));
   await page.getByRole('combobox', { name: 'Theme *' }).selectOption('Thème_table_Mobile3');
 
@@ -302,8 +294,7 @@ test('shows the list labels and the default values of a theme linked to a table'
   await expect(page.getByRole('spinbutton', { name: 'Double à remplir *' })).toHaveValue('18.4');
 });
 
-// Cahier de recette : 5.1j Créer (thème lié à une table)
-test('asks for the missing values of a theme linked to a table before sending', async ({ page }) => {
+test('asks for the missing values of a theme linked to a table before sending', testBookCase('5.1j Créer (thème lié à une table)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([tableTheme]));
   await page.getByRole('combobox', { name: 'Theme *' }).selectOption('Thème_table_Mobile3');
 
@@ -315,8 +306,7 @@ test('asks for the missing values of a theme linked to a table before sending', 
   await expect(page.getByRole('heading', { name: 'Envoyer le signalement' })).toBeHidden();
 });
 
-// Cahier de recette : 5.1j Créer (thème lié à une table)
-test('checks the limits of the table columns before sending', async ({ page }) => {
+test('checks the limits of the table columns before sending', testBookCase('5.1j Créer (thème lié à une table)'), async ({ page }) => {
   await openNewReport(page, userWithThemes([tableTheme]));
   await page.getByRole('combobox', { name: 'Theme *' }).selectOption('Thème_table_Mobile3');
 
@@ -338,8 +328,7 @@ test('checks the limits of the table columns before sending', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Envoyer le signalement' })).toBeVisible();
 });
 
-// Cahier de recette : 5.3d Changer de groupe
-test('offers the themes of the new group after changing group', async ({ page }) => {
+test('offers the themes of the new group after changing group', testBookCase('5.3d Changer de groupe'), async ({ page }) => {
   await page.route(`${API_URL}/communities/${LIGHTING_COMMUNITY_ID}`, async (route) => {
     await route.fulfill({ json: lightingCommunity });
   });
@@ -364,8 +353,7 @@ test('offers the themes of the new group after changing group', async ({ page })
   await expect(themeField.getByRole('option')).toHaveText(['Choisir un theme', 'Eclairage']);
 });
 
-// Cahier de recette : Utilisateur sans groupe
-test('lets a user without group save a report without theme', async ({ page }) => {
+test('lets a user without group save a report without theme', testBookCase('Utilisateur sans groupe'), async ({ page }) => {
   await openNewReport(page, userWithoutGroup);
 
   // No theme to choose: the field is not required.
@@ -378,8 +366,7 @@ test('lets a user without group save a report without theme', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Mes signalements 1' })).toBeVisible();
 });
 
-// Cahier de recette : Utilisateur sans groupe
-test('lets a user without group send a report without theme', async ({ page }) => {
+test('lets a user without group send a report without theme', testBookCase('Utilisateur sans groupe'), async ({ page }) => {
   await page.route(`${API_URL}/reports`, async (route) => {
     await route.fulfill({ json: serverReport(9002, 'Chemin effondré') });
   });

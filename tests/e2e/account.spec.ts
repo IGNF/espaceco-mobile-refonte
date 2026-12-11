@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { API_URL, SSO_URL, mockServers, openHome, storeDisplayMode } from './support/app';
 import { COMMUNITY_ID, testUser } from './support/testData';
+import { testBookCase } from './support/testBook';
 
 const greenwaysCommunity = {
   id: 2,
@@ -92,8 +93,7 @@ async function readStoredAccessToken(page: Page): Promise<string | null> {
 }
 
 test.describe('logout', () => {
-  // Cahier de recette : 1.6 Déconnexion
-  test('logs out and comes back to the login page', async ({ page }) => {
+  test('logs out and comes back to the login page', testBookCase('1.6 Déconnexion'), async ({ page }) => {
     const revokedTokens = await mockTokenRevocation(page);
     await openHome(page);
 
@@ -110,8 +110,7 @@ test.describe('logout', () => {
     expect(await readStoredAccessToken(page)).toBeNull();
   });
 
-  // Cahier de recette : 1.6 Déconnexion
-  test('stays logged in when the logout is cancelled', async ({ page }) => {
+  test('stays logged in when the logout is cancelled', testBookCase('1.6 Déconnexion'), async ({ page }) => {
     await openHome(page);
     await openMyAccountMenu(page);
     await page.getByRole('button', { name: 'Déconnexion' }).click();
@@ -124,8 +123,7 @@ test.describe('logout', () => {
   });
 });
 
-// Cahier de recette : 1.4 Persistance de connexion
-test('keeps the user logged in when the app is closed and opened again', async ({ page, context }) => {
+test('keeps the user logged in when the app is closed and opened again', testBookCase('1.4 Persistance de connexion'), async ({ page, context }) => {
   await openHome(page);
 
   // The user quits the app. The new page does not run signIn(): the app must find the session it kept.
@@ -141,8 +139,7 @@ test('keeps the user logged in when the app is closed and opened again', async (
 });
 
 test.describe('network loss', () => {
-  // Cahier de recette : 1.7 Fonctionnement en perte de réseau
-  test('opens the last account without network from the login page', async ({ page }) => {
+  test('opens the last account without network from the login page', testBookCase('1.7 Fonctionnement en perte de réseau'), async ({ page }) => {
     // "Continuer sans connexion" is offered in expert mode only.
     await storeDisplayMode(page, 'expert');
     await mockTokenRevocation(page);
@@ -158,8 +155,7 @@ test.describe('network loss', () => {
     await expect(page.getByRole('button', { name: 'Activer le mode hors ligne' })).toBeVisible();
   });
 
-  // Cahier de recette : 1.7 Fonctionnement en perte de réseau
-  test('warns when the network is lost and tells when it is back', async ({ page }) => {
+  test('warns when the network is lost and tells when it is back', testBookCase('1.7 Fonctionnement en perte de réseau'), async ({ page }) => {
     await openHome(page);
 
     await page.context().setOffline(true);
@@ -175,8 +171,7 @@ test.describe('network loss', () => {
     await expect(page.getByText('Connexion réseau rétablie')).toBeVisible();
   });
 
-  // Cahier de recette : 1.7 Fonctionnement en perte de réseau
-  test('offers to leave the offline mode when the network is back', async ({ page }) => {
+  test('offers to leave the offline mode when the network is back', testBookCase('1.7 Fonctionnement en perte de réseau'), async ({ page }) => {
     await storeOfflineCache(page);
     await openHome(page);
     await page.context().setOffline(true);
@@ -194,8 +189,7 @@ test.describe('network loss', () => {
   });
 });
 
-// Cahier de recette : 1.1 Connexion via l'API-v4 (les informations de compte s'affichent)
-test('shows the information of the user', async ({ page }) => {
+test('shows the information of the user', testBookCase("1.1 Connexion via l'API-v4 et plus"), async ({ page }) => {
   await openHome(page);
   await openMyAccountMenu(page);
 
@@ -224,16 +218,14 @@ test.describe('my groups', () => {
     await page.getByRole('button', { name: 'Mes groupes' }).click();
   });
 
-  // Cahier de recette : 1.0 Création du compte de test (Mes groupes)
-  test('lists the groups of the user and the pending request', async ({ page }) => {
+  test('lists the groups of the user and the pending request', testBookCase('1.0 Création du compte de test'), async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Guichet de recette', pressed: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Guichet des voies vertes', pressed: false })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Guichet des ponts En attente d\'approbation' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Changer pour ce groupe' })).toBeDisabled();
   });
 
-  // Cahier de recette : 5.3d Changer de groupe
-  test('switches the active group', async ({ page }) => {
+  test('switches the active group', testBookCase('5.3d Changer de groupe'), async ({ page }) => {
     const layersRequest = page.waitForRequest(`${API_URL}/communities/${greenwaysCommunity.id}/layers?*`);
 
     await page.getByRole('button', { name: 'Guichet des voies vertes' }).click();

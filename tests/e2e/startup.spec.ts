@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { mockServers, openHome, signIn, skipFirstLaunchScreens } from './support/app';
+import { testBookCase } from './support/testBook';
 
 test.beforeEach(async ({ page }) => {
   await mockServers(page);
@@ -16,8 +17,7 @@ test('shows the welcome page on first launch, then the login page', async ({ pag
   await expect(page.getByText('Connectez-vous', { exact: true })).toBeVisible();
 });
 
-// Cahier de recette : 1.1 Connexion via l'API-v4 et plus
-test('asks to log in when there is no session', async ({ page }) => {
+test('asks to log in when there is no session', testBookCase("1.1 Connexion via l'API-v4 et plus"), async ({ page }) => {
   await skipFirstLaunchScreens(page);
 
   await page.goto('/');
@@ -26,8 +26,7 @@ test('asks to log in when there is no session', async ({ page }) => {
   await expect(page.getByText('Connectez-vous', { exact: true })).toBeVisible();
 });
 
-// Cahier de recette : 1.1 Connexion via l'API-v4 et plus
-test('opens the map after confirming the active group', async ({ page }) => {
+test('opens the map after confirming the active group', testBookCase("1.1 Connexion via l'API-v4 et plus"), async ({ page }) => {
   await signIn(page);
 
   await page.goto('/');
