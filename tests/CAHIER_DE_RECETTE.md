@@ -94,7 +94,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | Cas | Statut | Tests | Reste à faire / écarts |
 | --- | :-: | --- | --- |
 | 6.1a Affichage d'un guichet | ✅ | `layers` : couches du nouveau groupe, groupe proposé pour un signalement | Œil du bloc Guichet |
-| 6.1b Consultation d'objets vecteur | ✋ | | Sélection d'objets sur la carte |
+| 6.1b Consultation d'objets vecteur | 🟡 | `guichetObjects` : choix parmi des objets superposés, carte cadrée sur chaque objet choisi (zoom arrière et avant), retour à la vue du toucher avec la liste | Plus de bandeau en bas de l'écran : la fiche s'ouvre quand on touche un objet, et une liste propose les objets superposés. Reste à la main : apparence de l'objet sélectionné sur la carte dessinée |
 | 6.2b à 6.2f Modifier, annuler, champs dépendants | ✋ | | Édition d'objets sur la carte (automatisable plus tard en simulant les WFS) |
 | Contribution directe, envoi de plus de 40 modifications | ✅ | `directContribution` : brouillon de 45 modifications envoyé en deux transactions (40 + 5) | L'API n'accepte que 40 actions par transaction. Vérifier une fois sur la qualif que 40 actions passent |
 | Contribution directe, modification envoyée après un redémarrage | ✅ | `directContribution` : objet touché sur la carte, nom modifié, appli rechargée puis envoi avec le nouveau nom ; brouillon enregistré sans la liste des champs modifiés (mobile-core 1.0.7 et avant) | Bug corrigé dans mobile-core 1.0.8 : la modification partait sans les champs modifiés |
