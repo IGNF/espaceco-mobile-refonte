@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { openHome } from './support/app';
+import { testBookCase } from './support/testBook';
 
 const COMPLETION_URL = 'https://data.geopf.fr/geocodage/completion';
 
@@ -27,8 +28,7 @@ test.describe('address search', () => {
     });
   });
 
-  // Cahier de recette : 2.2 Recherche
-  test('suggests the addresses found by the Géoplateforme', async ({ page }) => {
+  test('suggests the addresses found by the Géoplateforme', testBookCase('2.2 Recherche'), async ({ page }) => {
     await openSearch(page);
     const completionRequest = page.waitForRequest(`${COMPLETION_URL}?*`);
 
@@ -38,8 +38,7 @@ test.describe('address search', () => {
     await expect(page.getByRole('listitem').filter({ hasText: '73 Avenue de Paris, 94160 Saint-Mandé' })).toBeVisible();
   });
 
-  // Cahier de recette : 2.2 Recherche
-  test('closes the suggestions once an address is chosen', async ({ page }) => {
+  test('closes the suggestions once an address is chosen', testBookCase('2.2 Recherche'), async ({ page }) => {
     await openSearch(page);
     await page.getByRole('searchbox', { name: 'Rechercher une adresse' }).pressSequentially('73 avenue de Paris');
     const suggestion = page.getByRole('listitem').filter({ hasText: '73 Avenue de Paris, 94160 Saint-Mandé' });

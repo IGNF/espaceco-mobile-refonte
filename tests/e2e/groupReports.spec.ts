@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { API_URL, openHome } from './support/app';
 import { COMMUNITY_ID, roadTheme, serverReport, testUser, userWithThemes } from './support/testData';
+import { testBookCase } from './support/testBook';
 
 const buildingTheme = { theme: 'Bâti', attributes: [] };
 
@@ -70,8 +71,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-// Cahier de recette : 5.2b Consulter (liste)
-test('lists the reports of the active group', async ({ page }) => {
+test('lists the reports of the active group', testBookCase('5.2b Consulter (liste)'), async ({ page }) => {
   const listRequest = nextReportsListRequest(page);
 
   await openGroupReports(page);
@@ -85,8 +85,7 @@ test('lists the reports of the active group', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Signalement n°501/ })).toBeVisible();
 });
 
-// Cahier de recette : 5.2b Consulter (liste)
-test('opens a report of the list and goes back to the list', async ({ page }) => {
+test('opens a report of the list and goes back to the list', testBookCase('5.2b Consulter (liste)'), async ({ page }) => {
   await openReport(page, 502);
 
   const details = reportDetails(page);
@@ -104,8 +103,7 @@ test('opens a report of the list and goes back to the list', async ({ page }) =>
   await expect(page.getByText('3 signalements', { exact: true })).toBeVisible();
 });
 
-// Cahier de recette : 5.2b Consulter (liste)
-test('shows the replies of a report when unfolded, the most recent first', async ({ page }) => {
+test('shows the replies of a report when unfolded, the most recent first', testBookCase('5.2b Consulter (liste)'), async ({ page }) => {
   // The API sends the replies from the oldest to the most recent.
   const firstReply = {
     id: 1,
@@ -143,8 +141,7 @@ test('shows the replies of a report when unfolded, the most recent first', async
   await expect(replies.nth(1)).toContainText('Travaux prévus jusqu\'à vendredi');
 });
 
-// Cahier de recette : 5.2b Consulter (liste)
-test('folds the replies again on the next report', async ({ page }) => {
+test('folds the replies again on the next report', testBookCase('5.2b Consulter (liste)'), async ({ page }) => {
   const answeredReport = { ...roadClosedReport, replies: [reply] };
   const answeredNextReport = { ...fallenSignReport, replies: [{ ...reply, id: 2 }] };
   await page.route(`${API_URL}/reports?*`, async (route) => {
@@ -162,8 +159,7 @@ test('folds the replies again on the next report', async ({ page }) => {
   await expect(details.getByRole('listitem')).toHaveCount(0);
 });
 
-// Cahier de recette : 5.2b Consulter (liste)
-test('closes the report and the list with the close button', async ({ page }) => {
+test('closes the report and the list with the close button', testBookCase('5.2b Consulter (liste)'), async ({ page }) => {
   await openReport(page, 502);
 
   await page.getByRole('banner').filter({ has: page.getByRole('heading', { name: 'Fiche du signalement' }) })
@@ -173,8 +169,7 @@ test('closes the report and the list with the close button', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Signalements du groupe' })).toBeHidden();
 });
 
-// Cahier de recette : 5.9 Cloner un signalement
-test('clones a report into a draft with the same theme, attributes and comment', async ({ page }) => {
+test('clones a report into a draft with the same theme, attributes and comment', testBookCase('5.9 Cloner un signalement'), async ({ page }) => {
   await openReport(page, 502);
 
   await page.getByRole('button', { name: 'Cloner' }).click();
@@ -197,8 +192,7 @@ test('clones a report into a draft with the same theme, attributes and comment',
   await expect(page.getByRole('textbox', { name: 'Commentaire' })).toHaveValue('Route barrée par des travaux');
 });
 
-// Cahier de recette : 5.8a Répondre à un signalement (utilisateur autorisé)
-test('opens the reply form with every status the user can choose', async ({ page }) => {
+test('opens the reply form with every status the user can choose', testBookCase('5.8a Répondre à un signalement (utilisateur autorisé)'), async ({ page }) => {
   await openReport(page, 502);
 
   await page.getByRole('button', { name: 'Répondre' }).click();
@@ -221,8 +215,7 @@ test('opens the reply form with every status the user can choose', async ({ page
   ]);
 });
 
-// Cahier de recette : 5.8a Répondre à un signalement (utilisateur autorisé)
-test('asks for a reply or a new status before sending', async ({ page }) => {
+test('asks for a reply or a new status before sending', testBookCase('5.8a Répondre à un signalement (utilisateur autorisé)'), async ({ page }) => {
   await openReport(page, 502);
   await page.getByRole('button', { name: 'Répondre' }).click();
 
@@ -232,8 +225,7 @@ test('asks for a reply or a new status before sending', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Répondre au signalement' })).toBeVisible();
 });
 
-// Cahier de recette : 5.8b Valider un signalement
-test('validates a report with a reply and a closing status', async ({ page }) => {
+test('validates a report with a reply and a closing status', testBookCase('5.8b Valider un signalement'), async ({ page }) => {
   await page.route(`${API_URL}/reports/502/replies`, async (route) => {
     await route.fulfill({ json: reply });
   });
@@ -258,8 +250,7 @@ test('validates a report with a reply and a closing status', async ({ page }) =>
   await expect(details.getByRole('listitem')).toContainText('Travaux terminés, route rouverte');
 });
 
-// Cahier de recette : 5.8b Valider un signalement
-test('shows the new status in the list after a reply', async ({ page }) => {
+test('shows the new status in the list after a reply', testBookCase('5.8b Valider un signalement'), async ({ page }) => {
   await page.route(`${API_URL}/reports/502/replies`, async (route) => {
     await route.fulfill({ json: reply });
   });
@@ -282,8 +273,7 @@ test('shows the new status in the list after a reply', async ({ page }) => {
   await expect(reportDetails(page).getByText('1 réponse', { exact: true })).toBeVisible();
 });
 
-// Cahier de recette : 5.7a Filtrer par thème
-test('asks only for the reports of the chosen theme', async ({ page }) => {
+test('asks only for the reports of the chosen theme', testBookCase('5.7a Filtrer par thème'), async ({ page }) => {
   await openFilters(page);
   // The themes of the user's profile are offered, none is chosen at first.
   await expect(page.getByRole('checkbox', { name: 'Voirie' })).not.toBeChecked();
@@ -298,8 +288,7 @@ test('asks only for the reports of the chosen theme', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Voirie Remove' })).toBeVisible();
 });
 
-// Cahier de recette : 5.7b Filtrer par statut
-test('lists only the reports of the chosen status', async ({ page }) => {
+test('lists only the reports of the chosen status', testBookCase('5.7b Filtrer par statut'), async ({ page }) => {
   await openFilters(page);
 
   await page.getByRole('button', { name: 'Prise en compte', exact: true }).click();
@@ -312,8 +301,7 @@ test('lists only the reports of the chosen status', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Signalement n°502/ })).toBeHidden();
 });
 
-// Cahier de recette : 5.7b Filtrer par statut
-test('asks only for the reports of the user with "Mes signalements"', async ({ page }) => {
+test('asks only for the reports of the user with "Mes signalements"', testBookCase('5.7b Filtrer par statut'), async ({ page }) => {
   await openFilters(page);
 
   await filtersPage(page).getByText('Mes signalements').click();
@@ -324,8 +312,7 @@ test('asks only for the reports of the user with "Mes signalements"', async ({ p
   await expect(page.getByRole('button', { name: 'Mes signalements Remove' })).toBeVisible();
 });
 
-// Cahier de recette : 5.7c Filtrer par date
-test('asks only for the reports updated at the chosen date', async ({ page }) => {
+test('asks only for the reports updated at the chosen date', testBookCase('5.7c Filtrer par date'), async ({ page }) => {
   await openFilters(page);
 
   // The date field has no label linked to it.
@@ -337,8 +324,7 @@ test('asks only for the reports updated at the chosen date', async ({ page }) =>
   await expect(page.getByRole('button', { name: '01/11/2026 Remove' })).toBeVisible();
 });
 
-// Cahier de recette : 5.7d Filtrer avec plusieurs critères
-test('combines several filters', async ({ page }) => {
+test('combines several filters', testBookCase('5.7d Filtrer avec plusieurs critères'), async ({ page }) => {
   await openFilters(page);
 
   await filtersPage(page).getByText('Mes signalements').click();
@@ -356,8 +342,7 @@ test('combines several filters', async ({ page }) => {
   expect(params.get('updating_date')).toBe('2026-11-01');
 });
 
-// Cahier de recette : 5.7d Filtrer avec plusieurs critères
-test('removes one filter, then all the filters', async ({ page }) => {
+test('removes one filter, then all the filters', testBookCase('5.7d Filtrer avec plusieurs critères'), async ({ page }) => {
   await openFilters(page);
   await filtersPage(page).getByText('Voirie').click();
   await page.getByRole('button', { name: 'Prise en compte', exact: true }).click();

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { API_URL, mockServers, signIn } from './support/app';
 import { COMMUNITY_ID } from './support/testData';
+import { testBookCase } from './support/testBook';
 
 // A layer of the guichet backed by a table of the collaborative database: its objects can be edited on the phone.
 const DATABASE_ID = 30;
@@ -179,8 +180,7 @@ function actionCounts(transactions: SentTransaction[]): number[] {
   return transactions.map((transaction) => transaction.actions.length);
 }
 
-// Cahier de recette : Contribution directe, envoi de plus de 40 modifications
-test('sends more than 40 changes in several transactions', async ({ page }) => {
+test('sends more than 40 changes in several transactions', testBookCase('Contribution directe, envoi de plus de 40 modifications'), async ({ page }) => {
   await storeDraft(page, { insert: newRoads(45) });
   const sentTransactions = await mockTransactions(page, [ACCEPTED, ACCEPTED]);
   await openHomeWithRoadsLayer(page);
@@ -198,8 +198,7 @@ test('sends more than 40 changes in several transactions', async ({ page }) => {
   await expect(sendButton).toHaveText('');
 });
 
-// Cahier de recette : Contribution directe, conflits à l'envoi
-test('keeps only the changes of the transaction in conflict, then sends them again', async ({ page }) => {
+test('keeps only the changes of the transaction in conflict, then sends them again', testBookCase("Contribution directe, conflits à l'envoi"), async ({ page }) => {
   // 43 new roads, then 2 changed roads: the second transaction holds 3 new roads and the 2 changed ones.
   await storeDraft(page, { insert: newRoads(43), update: [editedRoad(501), editedRoad(502)] });
   const sentTransactions = await mockTransactions(page, [ACCEPTED, conflictOn(501, 502), ACCEPTED]);
@@ -239,8 +238,7 @@ test('keeps only the changes of the transaction in conflict, then sends them aga
   await expect(sendButton).toHaveText('');
 });
 
-// Cahier de recette : Contribution directe, conflits à l'envoi
-test('shows the conflicts of every transaction together', async ({ page }) => {
+test('shows the conflicts of every transaction together', testBookCase("Contribution directe, conflits à l'envoi"), async ({ page }) => {
   // 39 new roads, then 2 changed roads: road 501 ends the first transaction, road 502 is alone in the second.
   await storeDraft(page, { insert: newRoads(39), update: [editedRoad(501), editedRoad(502)] });
   const sentTransactions = await mockTransactions(page, [conflictOn(501), conflictOn(502)]);
@@ -261,8 +259,7 @@ test('shows the conflicts of every transaction together', async ({ page }) => {
   await expect(sendButton).toHaveText('41');
 });
 
-// Cahier de recette : Contribution directe, modification envoyée après un redémarrage
-test('sends the change of an object made before the app was restarted', async ({ page }) => {
+test('sends the change of an object made before the app was restarted', testBookCase('Contribution directe, modification envoyée après un redémarrage'), async ({ page }) => {
   const sentTransactions = await mockTransactions(page, [ACCEPTED]);
   await openHomeWithRoadsLayer(page, [roadOnServer(501, 'Rue de la recette')]);
 
@@ -293,8 +290,7 @@ test('sends the change of an object made before the app was restarted', async ({
   ]);
 });
 
-// Cahier de recette : Contribution directe, modification envoyée après un redémarrage
-test('sends the changes of a draft saved without the list of changed fields', async ({ page }) => {
+test('sends the changes of a draft saved without the list of changed fields', testBookCase('Contribution directe, modification envoyée après un redémarrage'), async ({ page }) => {
   // Drafts saved by mobile-core 1.0.7 and older do not say which fields changed. Some are still on phones.
   await storeDraft(page, { update: [editedRoad(501)] });
   const sentTransactions = await mockTransactions(page, [ACCEPTED]);

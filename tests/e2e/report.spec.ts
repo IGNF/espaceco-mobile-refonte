@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { API_URL, openHome } from './support/app';
 import { roadTheme, serverReport, userWithThemes } from './support/testData';
+import { testBookCase } from './support/testBook';
 
 async function openNewReportWithRoadTheme(page: Page): Promise<void> {
   await openHome(page, { user: userWithThemes([roadTheme]) });
@@ -10,8 +11,7 @@ async function openNewReportWithRoadTheme(page: Page): Promise<void> {
   await page.getByRole('combobox', { name: 'Theme *' }).selectOption('Voirie');
 }
 
-// Cahier de recette : 5.1i Créer (attributs)
-test('shows the attributes of the chosen theme', async ({ page }) => {
+test('shows the attributes of the chosen theme', testBookCase('5.1i Créer (attributs)'), async ({ page }) => {
   await openNewReportWithRoadTheme(page);
 
   await expect(page.getByRole('heading', { name: 'Attributs' })).toBeVisible();
@@ -19,8 +19,7 @@ test('shows the attributes of the chosen theme', async ({ page }) => {
   await expect(page.getByRole('combobox', { name: 'Nature *' })).toBeVisible();
 });
 
-// Cahier de recette : 5.1j Créer (thème lié à une table)
-test('shows the labels of a list sent as an object and keeps its values', async ({ page }) => {
+test('shows the labels of a list sent as an object and keeps its values', testBookCase('5.1j Créer (thème lié à une table)'), async ({ page }) => {
   await openNewReportWithRoadTheme(page);
   const stateField = page.getByRole('combobox', { name: 'Etat' });
 
@@ -30,8 +29,7 @@ test('shows the labels of a list sent as an object and keeps its values', async 
   await expect(stateField).toHaveValue('construction');
 });
 
-// Cahier de recette : 5.1i Créer (attributs)
-test('asks for the required attributes before sending', async ({ page }) => {
+test('asks for the required attributes before sending', testBookCase('5.1i Créer (attributs)'), async ({ page }) => {
   await openNewReportWithRoadTheme(page);
 
   await page.getByRole('button', { name: 'Envoyer' }).click();
@@ -40,8 +38,7 @@ test('asks for the required attributes before sending', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Envoyer le signalement' })).toBeHidden();
 });
 
-// Cahier de recette : 5.1a Créer (simple)
-test('saves a draft report on the phone', async ({ page }) => {
+test('saves a draft report on the phone', testBookCase('5.1a Créer (simple)'), async ({ page }) => {
   await openNewReportWithRoadTheme(page);
 
   await page.getByRole('textbox', { name: 'Commentaire' }).fill('Route barrée par des travaux');
@@ -52,8 +49,7 @@ test('saves a draft report on the phone', async ({ page }) => {
     .toContain('Route barrée par des travaux');
 });
 
-// Cahier de recette : 5.4a Envoyer
-test('sends a report to the active group', async ({ page }) => {
+test('sends a report to the active group', testBookCase('5.4a Envoyer'), async ({ page }) => {
   await openNewReportWithRoadTheme(page);
   await page.route(`${API_URL}/reports`, async (route) => {
     await route.fulfill({ json: serverReport(9001, 'Route barrée par des travaux') });
@@ -77,8 +73,7 @@ test('sends a report to the active group', async ({ page }) => {
   expect(body).toContain('"Nature":"Chemin"');
 });
 
-// Cahier de recette : 5.4b Envoyer (hors connexion)
-test('keeps the report on the phone when the network is down', async ({ page }) => {
+test('keeps the report on the phone when the network is down', testBookCase('5.4b Envoyer (hors connexion)'), async ({ page }) => {
   await openNewReportWithRoadTheme(page);
   await page.route(`${API_URL}/reports`, async (route) => {
     await route.abort('internetdisconnected');

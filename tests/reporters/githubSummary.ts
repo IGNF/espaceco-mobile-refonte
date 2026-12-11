@@ -10,6 +10,8 @@ export interface SummaryTest {
   duration: number;
   // Message of the error, for a failed test.
   error?: string;
+  // Cases of the test book (cahier de recette) checked by the test.
+  testBookCases?: string[];
 }
 
 export interface SummaryFile {
@@ -69,11 +71,13 @@ export function writeGithubSummary(summary: TestSummary): void {
     }
   }
 
+  lines.push(...getTestBookLines(allTests));
+
   lines.push('### Détail par fichier', '');
   for (const file of summary.files) {
     lines.push(
       '<details>',
-      `<summary>${getFileIcon(file)} ${file.name} : ${file.tests.length} tests</summary>`,
+      `<summary>${ICONS[getOverallStatus(file.tests)]} ${file.name} : ${file.tests.length} tests</summary>`,
       '',
       '| | Test | Durée |',
       '| :-: | --- | --: |',
@@ -87,14 +91,69 @@ export function writeGithubSummary(summary: TestSummary): void {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY!, lines.join('\n'));
 }
 
-function getFileIcon(file: SummaryFile): string {
-  if (file.tests.some((test) => test.status === 'failed')) {
-    return ICONS.failed;
+/**
+ * Lists the cases of the test book (cahier de recette), each with the result of the tests linked to it.
+ * Returns no line when no test is linked to a case.
+ */
+function getTestBookLines(allTests: SummaryTest[]): string[] {
+  const testsByCase = new Map<string, SummaryTest[]>();
+  for (const test of allTests) {
+    for (const caseName of test.testBookCases ?? []) {
+      testsByCase.set(caseName, [...(testsByCase.get(caseName) ?? []), test]);
+    }
   }
-  if (file.tests.some((test) => test.status === 'flaky')) {
-    return ICONS.flaky;
+  if (testsByCase.size === 0) {
+    return [];
   }
-  return ICONS.passed;
+
+  // Sorted like the test book: "5.10" after "5.9", and the cases without number last.
+  const cases = [...testsByCase.entries()].sort(([left], [right]) => left.localeCompare(right, 'fr', { numeric: true }));
+  const failedCaseNames = cases
+    .filter(([, caseTests]) => getOverallStatus(caseTests) === 'failed')
+    .map(([caseName]) => caseName);
+  const linkedTests = allTests.filter((test) => (test.testBookCases ?? []).length > 0);
+  const unlinkedTestCount = allTests.length - linkedTests.length;
+
+  const lines = [
+    '### Cahier de recette',
+    '',
+    `${cases.length} cas du cahier vérifiés par ${linkedTests.length} tests. ${unlinkedTestCount} tests ne sont rattachés à aucun cas.`,
+    '',
+  ];
+  if (failedCaseNames.length > 0) {
+    lines.push(`**Cas en échec** : ${failedCaseNames.join(', ')}.`, '');
+  }
+
+  lines.push(
+    // Opened when a case failed, so it is seen at once.
+    failedCaseNames.length > 0 ? '<details open>' : '<details>',
+    '<summary>Résultat par cas</summary>',
+    '',
+    '| | Cas | Tests |',
+    '| :-: | --- | :-: |',
+  );
+  for (const [caseName, caseTests] of cases) {
+    lines.push(`| ${ICONS[getOverallStatus(caseTests)]} | ${caseName} | ${caseTests.length} |`);
+  }
+  lines.push('', '</details>', '');
+
+  return lines;
+}
+
+/**
+ * The result of a group of tests: failed if one failed, then flaky if one was flaky, then skipped if all were skipped.
+ */
+function getOverallStatus(tests: SummaryTest[]): SummaryStatus {
+  if (tests.some((test) => test.status === 'failed')) {
+    return 'failed';
+  }
+  if (tests.some((test) => test.status === 'flaky')) {
+    return 'flaky';
+  }
+  if (tests.every((test) => test.status === 'skipped')) {
+    return 'skipped';
+  }
+  return 'passed';
 }
 
 function formatDuration(milliseconds: number): string {

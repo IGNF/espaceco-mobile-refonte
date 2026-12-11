@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { openHome, storeDisplayMode, storeReports } from './support/app';
 import { draftReport, testUser } from './support/testData';
+import { testBookCase } from './support/testBook';
 
 /**
  * Turns on every map display setting before the app starts.
@@ -68,8 +69,7 @@ async function rotateMap(page: Page): Promise<void> {
 }
 
 test.describe('menu display modes', () => {
-  // Cahier de recette : 2.7 Mode débutant
-  test('shows only the GNSS trace and advanced settings in beginner mode', async ({ page }) => {
+  test('shows only the GNSS trace and advanced settings in beginner mode', testBookCase('2.7 Mode débutant'), async ({ page }) => {
     await storeDisplayMode(page, 'expert');
     await openSettings(page);
     await page.getByRole('button', { name: 'Paramètres avancés' }).click();
@@ -87,8 +87,7 @@ test.describe('menu display modes', () => {
     await expect(page.getByRole('button', { name: 'Follow my position' })).toBeHidden();
   });
 
-  // Cahier de recette : 2.8 Mode confirmé
-  test('adds the map display, maintenance and import/export settings in confirmed mode', async ({ page }) => {
+  test('adds the map display, maintenance and import/export settings in confirmed mode', testBookCase('2.8 Mode confirmé'), async ({ page }) => {
     await openSettings(page);
     await page.getByRole('button', { name: 'Paramètres avancés' }).click();
 
@@ -107,8 +106,7 @@ test.describe('menu display modes', () => {
     await expect(page.getByRole('button', { name: 'Follow my position' })).toBeVisible();
   });
 
-  // Cahier de recette : 2.9 Mode expert
-  test('adds the GNSS source and no cache settings in expert mode', async ({ page }) => {
+  test('adds the GNSS source and no cache settings in expert mode', testBookCase('2.9 Mode expert'), async ({ page }) => {
     await openSettings(page);
     await page.getByRole('button', { name: 'Paramètres avancés' }).click();
 
@@ -131,8 +129,7 @@ test.describe('map display settings', () => {
     await storeDisplayMode(page, 'advanced');
   });
 
-  // Cahier de recette : 3.2 Choix des paramètres d'affichage
-  test('shows the zoom, measure and search buttons when their settings are on', async ({ page }) => {
+  test('shows the zoom, measure and search buttons when their settings are on', testBookCase("3.2 Choix des paramètres d'affichage"), async ({ page }) => {
     await openSettings(page);
     await page.getByRole('button', { name: 'Affichage de la carte' }).click();
 
@@ -148,8 +145,7 @@ test.describe('map display settings', () => {
     await expect(page.getByRole('button', { name: 'Search' })).toBeVisible();
   });
 
-  // Cahier de recette : 3.2 Choix des paramètres d'affichage
-  test('hides the zoom, measure and search buttons when their settings are off', async ({ page }) => {
+  test('hides the zoom, measure and search buttons when their settings are off', testBookCase("3.2 Choix des paramètres d'affichage"), async ({ page }) => {
     await storeAllMapButtonsShown(page);
     await openSettings(page);
     await page.getByRole('button', { name: 'Affichage de la carte' }).click();
@@ -167,8 +163,7 @@ test.describe('map display settings', () => {
       .toMatchObject({ isZoomEnabled: false, isSearchEnabled: false, isMeasureEnabled: false });
   });
 
-  // Cahier de recette : 3.2 Choix des paramètres d'affichage
-  test('rotates the map and puts the north back up with the north arrow', async ({ page }) => {
+  test('rotates the map and puts the north back up with the north arrow', testBookCase("3.2 Choix des paramètres d'affichage"), async ({ page }) => {
     await openHome(page);
     const northArrow = page.getByRole('button', { name: 'Réinitialiser l’orientation : nord en haut' });
     // The loading screen covers the map until the app is ready.
@@ -181,8 +176,7 @@ test.describe('map display settings', () => {
     await expect(northArrow).toBeHidden();
   });
 
-  // Cahier de recette : 3.2 Choix des paramètres d'affichage
-  test('keeps the map north up while rotation is turned off', async ({ page }) => {
+  test('keeps the map north up while rotation is turned off', testBookCase("3.2 Choix des paramètres d'affichage"), async ({ page }) => {
     const northArrow = page.getByRole('button', { name: 'Réinitialiser l’orientation : nord en haut' });
     await openSettings(page);
     await page.getByRole('button', { name: 'Affichage de la carte' }).click();
@@ -204,8 +198,7 @@ test.describe('map display settings', () => {
   });
 });
 
-// Cahier de recette : 4.2e Hors-ligne (suivi)
-test('shows the size of the data stored on the phone in Maintenance', async ({ page }) => {
+test('shows the size of the data stored on the phone in Maintenance', testBookCase('4.2e Hors-ligne (suivi)'), async ({ page }) => {
   await storeReports(page, [
     draftReport(1001, 'Route barrée par des travaux'),
     draftReport(1002, 'Panneau de signalisation tombé'),
