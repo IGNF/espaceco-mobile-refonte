@@ -19,8 +19,10 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 - Ajout des contenu des réponses dans la fiche du signalement (ticket [#108](https://github.com/IGNF/espaceco-mobile-refonte/issues/108))
 
 ### Changed
+- Quand plusieurs objets d'un guichet sont superposés, le retour à la liste des objets remet la carte comme au moment où on l'a touchée, pour revoir tous les objets (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
 
 ### Fixed
+- La carte se cale maintenant sur chaque objet de guichet choisi, en zoomant en avant comme en arrière : elle ne faisait que dézoomer, et restait trop loin d'un petit objet choisi après un grand (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
 
 ## [0.0.27] - 2026-11-27
 

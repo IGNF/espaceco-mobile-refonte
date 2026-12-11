@@ -70,6 +70,7 @@ import { useMapMeasureSession } from "@/features/map/hooks/useMapMeasureSession"
 import { FeatureChoiceAlert } from "@/features/map/components/FeatureChoiceAlert";
 import { DirectContributionConflictAlert } from "@/features/map/components/DirectContributionConflictAlert";
 import type { DirectContributionFeatureCandidate } from "@/features/map/types/directContributionFeatureCandidate";
+import { frameCommunityFeature } from "@/features/map/utils/communityFeatureFraming";
 import { getCommunityLayerDirectContributionState } from "@/domain/community/directContribution";
 import styles from "./HomePage.module.css";
 import { overlayRoutes } from "@/app/router/routes";
@@ -872,12 +873,7 @@ export function HomePage() {
 
     const frame = window.requestAnimationFrame(() => {
       map.updateSize();
-      const zoom = map.getView().getZoom();
-      map.getView().fit(extent, {
-        padding: [48, 48, 48, 48],
-        maxZoom: zoom ?? 18,
-        duration: 250,
-      });
+      frameCommunityFeature(map.getView(), extent);
     });
 
     return () => window.cancelAnimationFrame(frame);

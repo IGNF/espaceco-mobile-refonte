@@ -96,6 +96,7 @@ tests/e2e/
 ├── settings.spec.ts       # modes d'affichage des menus, boutons de la carte, maintenance
 ├── layers.spec.ts         # panneau des couches, fonds de carte, WMS externe, changement de guichet
 ├── directContribution.spec.ts # contribution directe : envoi en plusieurs transactions, conflits, modification après redémarrage
+├── guichetObjects.spec.ts # objets du guichet superposés : choix dans la liste, cadrage de la carte, retour à la liste
 ├── report.spec.ts         # création, brouillon et envoi d'un signalement, envoi sans réseau
 ├── reportCreation.spec.ts # annuler, déplacer, appui long, attributs, thème lié à une table, changer de groupe
 ├── myReports.spec.ts      # Mes signalements : modifier, supprimer, envoyer, vider la liste

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type OlMap from 'ol/Map';
+import type { Coordinate } from 'ol/coordinate';
 
 import type { CommunityLayer } from '@ign/mobile-core';
 
@@ -11,7 +12,10 @@ import type { DirectContributionFeatureCandidate } from '@/features/map/types/di
 import { getDirectContributionFeatureCandidatesAtPixel } from '@/features/map/utils/directContributionFeatureCandidates';
 
 import { getCommunityLayerKey } from '@/shared/utils/layerKey';
-import { LAYER_OBJECT_HIT_TOLERANCE } from '@/shared/constants/map';
+import {
+  COMMUNITY_FEATURE_FRAMING_DURATION_MS,
+  LAYER_OBJECT_HIT_TOLERANCE,
+} from '@/shared/constants/map';
 
 export interface UseCommunityFeatureConsultationOptions {
   map: OlMap | null;
@@ -61,6 +65,8 @@ export function useCommunityFeatureConsultation({
     DirectContributionFeatureCandidate | null
   >(null);
   const [isFeatureChoiceOpen, setIsFeatureChoiceOpen] = useState(false);
+  // The view of the map when the user tapped several objects: going back to their list shows it again.
+  const viewAtTapRef = useRef<{ center?: Coordinate; resolution?: number }>({});
 
   const layerService = useMemo(() => {
     return map ? new DirectContributionLayerService(map) : null;
@@ -96,13 +102,16 @@ export function useCommunityFeatureConsultation({
 
   const goBackFromFeatureDetails = useCallback(() => {
     if (featureCandidates.length > 1) {
+      // The map was framed on the chosen object: show again all the objects of the list.
+      const { center, resolution } = viewAtTapRef.current;
+      map!.getView().animate({ center, resolution, duration: COMMUNITY_FEATURE_FRAMING_DURATION_MS });
       setSelectedFeatureCandidate(null);
       setIsFeatureChoiceOpen(true);
       return;
     }
 
     closeFeatureDetails();
-  }, [closeFeatureDetails, featureCandidates.length]);
+  }, [closeFeatureDetails, featureCandidates.length, map]);
 
   const getFeatureCandidatesAtPixel = useCallback((pixel: number[]) => {
     if (!map || !layerService) return [];
@@ -154,9 +163,11 @@ export function useCommunityFeatureConsultation({
       return;
     }
 
+    const view = map!.getView();
+    viewAtTapRef.current = { center: view.getCenter(), resolution: view.getResolution() };
     setSelectedFeatureCandidate(null);
     setIsFeatureChoiceOpen(true);
-  }, [openFeatureDetails]);
+  }, [map, openFeatureDetails]);
 
   useEffect(() => {
     if (
