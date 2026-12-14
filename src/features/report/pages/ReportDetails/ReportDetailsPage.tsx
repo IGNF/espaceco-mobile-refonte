@@ -66,6 +66,8 @@ export interface ReportDetailsPageProps {
   report: AppReport | null;
   onClose: () => void;
   onBack: () => void;
+  // Called instead of onBack once the draft is sent or deleted, when the page shown before may still list it.
+  onDraftSentOrDeleted?: () => void;
   onReplySuccess?: (updatedReport: AppReport) => void;
   map?: OlMap | null;
   vectorLayers?: CommunityLayer[];
@@ -84,6 +86,7 @@ function ReportDetailsPageContent({
   report,
   onClose,
   onBack,
+  onDraftSentOrDeleted,
   onReplySuccess,
   map,
   vectorLayers,
@@ -303,9 +306,18 @@ function ReportDetailsPageContent({
     }
   };
 
+  const leaveSentOrDeletedDraft = () => {
+    if (onDraftSentOrDeleted) {
+      onDraftSentOrDeleted();
+      return;
+    }
+
+    onBack();
+  };
+
   const handleSendSuccessClose = () => {
     setIsSendSuccessOpen(false);
-    onBack();
+    leaveSentOrDeletedDraft();
   };
 
   const handleDeleteReport = () => {
@@ -374,7 +386,7 @@ function ReportDetailsPageContent({
         position: 'top',
       });
       setIsDeleteOpen(false);
-      onBack();
+      leaveSentOrDeletedDraft();
     } finally {
       setIsDeleting(false);
     }
