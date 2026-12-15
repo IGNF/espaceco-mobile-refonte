@@ -127,6 +127,13 @@ describe('mapAppReportToApiBody', () => {
     expect(JSON.parse(body.attributes).attributes).toEqual({ nature: 'Chemin' });
   });
 
+  it('tells the API that the report comes from the mobile app', () => {
+    // Without input_device, the website shows "Saisie sur le site web" (ticket #117).
+    const body = mapAppReportToApiBody(reportWith({}), 5);
+
+    expect(body.input_device).toBe('PHONE');
+  });
+
   it('sends no attributes when the report has none', () => {
     const body = mapAppReportToApiBody(reportWith({}), 5);
 
