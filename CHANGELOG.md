@@ -17,11 +17,13 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 
 ### Added
 - Ajout des contenu des réponses dans la fiche du signalement (ticket [#108](https://github.com/IGNF/espaceco-mobile-refonte/issues/108))
+- L'objet de guichet dont la fiche est ouverte est mis en évidence sur la carte : contour orange bordé de blanc pour une ligne ou une surface (sans remplissage), anneau autour du symbole pour un point (ticket [#114](https://github.com/IGNF/espaceco-mobile-refonte/issues/114))
 
 ### Changed
 - Quand plusieurs objets d'un guichet sont superposés, le retour à la liste des objets remet la carte comme au moment où on l'a touchée, pour revoir tous les objets (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
 
 ### Fixed
+- Toucher la carte là où un signalement se trouve sur un objet de guichet n'ouvre plus la fiche du signalement et celle de l'objet en même temps : une liste « Choisir un objet ou un signalement » propose les objets et le signalement, distingué par un tag « Signalement ». Le retour depuis la fiche choisie ramène à cette liste
 - La carte se cale maintenant sur chaque objet de guichet choisi, en zoomant en avant comme en arrière : elle ne faisait que dézoomer, et restait trop loin d'un petit objet choisi après un grand (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
 
 ## [0.0.27] - 2026-11-27
