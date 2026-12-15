@@ -71,7 +71,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | 5.1k Créer (croquis) | ✋ | | Dessin sur la carte |
 | 5.2a Consulter (simple) | ✋ | | Appui sur un signalement de la carte |
 | 5.2b Consulter (liste) | ✅ | `groupReports` : fiche, réponses (repliées à l'ouverture, la plus récente d'abord) | Centrage de la carte. L'étape 5 (légendes du guichet) n'est pas couverte. La forme des réponses dans l'API est supposée d'après l'ancienne appli, à vérifier sur la qualif |
-| 5.3a Avancé (lier un objet) | ✋ | | Sélection d'objets sur la carte |
+| 5.3a Avancé (lier un objet) | 🟡 | `objectReport` : surface (MultiPolygon) et ligne d'un guichet signalées depuis leur fiche, croquis envoyé avec le type attendu par l'API (ticket #116) | Sélection d'objets sur la carte depuis le formulaire |
 | 5.3b Avancé (lier un objet WMS) | ✋ | | Sélection d'objets sur la carte |
 | 5.3c Avancé (lier une trace GPS) | ✋ | | GNSS réel |
 | 5.3d Changer de groupe | ✅ | `account`, `reportCreation` | Le changement se fait dans Mon compte > Mes groupes |

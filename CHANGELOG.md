@@ -26,6 +26,7 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 - Toucher la carte là où un signalement se trouve sur un objet de guichet n'ouvre plus la fiche du signalement et celle de l'objet en même temps : une liste « Choisir un objet ou un signalement » propose les objets et le signalement, distingué par un tag « Signalement ». Le retour depuis la fiche choisie ramène à cette liste
 - La carte se cale maintenant sur chaque objet de guichet choisi, en zoomant en avant comme en arrière : elle ne faisait que dézoomer, et restait trop loin d'un petit objet choisi après un grand (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
 - Les signalements envoyés depuis l'application ne sont plus indiqués comme « Saisie sur le site web » : l'application les déclare maintenant comme saisis depuis un smartphone (ticket [#117](https://github.com/IGNF/espaceco-mobile-refonte/issues/117))
+- Un signalement lié à un objet surfacique d'un guichet n'est plus refusé : l'API le refusait avec l'erreur « [sketch error] type and geometry are incompatible » quand la géométrie de l'objet était multiple (MultiPolygon), comme pour la plupart des objets de la BDUni. Corrigé dans mobile-core 1.0.9, qui corrige aussi le type envoyé pour les lignes multiples (ticket [#116](https://github.com/IGNF/espaceco-mobile-refonte/issues/116))
 
 ## [0.0.27] - 2026-11-27
 
