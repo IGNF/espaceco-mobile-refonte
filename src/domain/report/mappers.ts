@@ -136,6 +136,11 @@ export function mapApiReportsToAppReports(apiReports: ApiReportResponse[]): AppR
 }
 
 /**
+ * Tells the API that the report comes from the mobile app.
+ */
+const REPORT_INPUT_DEVICE = 'PHONE';
+
+/**
  * Convert a local Report to the API request body format.
  */
 export function mapAppReportToApiBody(report: Report, communityId: number): Record<string, any> {
@@ -145,7 +150,7 @@ export function mapAppReportToApiBody(report: Report, communityId: number): Reco
     comment: report.comment,
     status: report.status,
     sketch: report.sketch,
-    input_device: report.inputDevice,
+    input_device: REPORT_INPUT_DEVICE,
     device_version: report.deviceVersion,
   };
 

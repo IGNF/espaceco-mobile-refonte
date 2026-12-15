@@ -71,7 +71,9 @@ test('deletes a draft', testBookCase('5.3f Supprimer'), async ({ page }) => {
 
 test('sends all the drafts', testBookCase('5.4a Envoyer'), async ({ page }) => {
   let nextServerId = 9001;
+  const sentBodies: string[] = [];
   await page.route(`${API_URL}/reports`, async (route) => {
+    sentBodies.push(route.request().postData() ?? '');
     await route.fulfill({ json: serverReport(nextServerId, 'Envoyé depuis la liste') });
     nextServerId += 1;
   });
@@ -83,6 +85,11 @@ test('sends all the drafts', testBookCase('5.4a Envoyer'), async ({ page }) => {
   await expect(page.getByRole('button', { name: /Signalement n°9002/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Envoyer (0)' })).toBeDisabled();
   expect(await readStoredReports(page)).toEqual({});
+  // Without input_device, the website shows "Saisie sur le site web" (ticket #117).
+  expect(sentBodies).toHaveLength(2);
+  for (const body of sentBodies) {
+    expect(body).toContain('name="input_device"\r\n\r\nPHONE');
+  }
 });
 
 test('keeps the drafts when the network is down', testBookCase('5.4b Envoyer (hors connexion)'), async ({ page }) => {
