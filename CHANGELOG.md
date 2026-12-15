@@ -25,6 +25,7 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 ### Fixed
 - Toucher la carte là où un signalement se trouve sur un objet de guichet n'ouvre plus la fiche du signalement et celle de l'objet en même temps : une liste « Choisir un objet ou un signalement » propose les objets et le signalement, distingué par un tag « Signalement ». Le retour depuis la fiche choisie ramène à cette liste
 - La carte se cale maintenant sur chaque objet de guichet choisi, en zoomant en avant comme en arrière : elle ne faisait que dézoomer, et restait trop loin d'un petit objet choisi après un grand (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
+- Les signalements envoyés depuis l'application ne sont plus indiqués comme « Saisie sur le site web » : l'application les déclare maintenant comme saisis depuis un smartphone (ticket [#117](https://github.com/IGNF/espaceco-mobile-refonte/issues/117))
 
 ## [0.0.27] - 2026-11-27
 
