@@ -38,8 +38,6 @@ export interface ReportMapChoiceCandidate {
 export interface UseLocalReportFeatureConsultationOptions {
   map: OlMap | null;
   disabled?: boolean;
-  // Called when reports are under the tapped point: returning true means the caller opens them itself.
-  onReportCandidatesAtPixel?: (pixel: number[], candidates: ReportMapChoiceCandidate[]) => boolean;
 }
 
 function isLocalReportLayer(layer: { get: (key: string) => unknown } | null | undefined): boolean {
@@ -50,7 +48,6 @@ function isLocalReportLayer(layer: { get: (key: string) => unknown } | null | un
 export function useLocalReportFeatureConsultation({
   map,
   disabled = false,
-  onReportCandidatesAtPixel,
 }: UseLocalReportFeatureConsultationOptions) {
   const { t } = useTranslation();
   const [selectedReport, setSelectedReport] = useState<AppReport | null>(null);
@@ -111,107 +108,92 @@ export function useLocalReportFeatureConsultation({
     });
   }, [openReportDetails, reportCandidates]);
 
-  const buildRemoteReportCandidates = useCallback((members: Feature[]): ReportMapChoiceCandidate[] => {
-    const candidates: ReportMapChoiceCandidate[] = [];
-
-    for (const member of members) {
-      const reportInfo = getRemoteReportChoiceInfo(member);
-      if (!reportInfo) {
-        continue;
-      }
-
-      const statusLabel = reportInfo.status
-        ? t(`reports.status.${reportInfo.status}`, reportInfo.status)
-        : undefined;
-      const secondaryLabel = [reportInfo.themeName, statusLabel]
-        .filter((label): label is string => Boolean(label))
-        .join(' · ');
-
-      candidates.push({
-        key: `remote-${reportInfo.reportId}`,
-        label: `${t('reports.groupReports.reportNumber')}${reportInfo.reportId}`,
-        secondaryLabel: secondaryLabel || undefined,
-        source: 'remote',
-        reportId: reportInfo.reportId,
-      });
-    }
-
-    return candidates;
-  }, [t]);
-
-  // The reports under the tapped point: the reports of a cluster, or else a report not sent yet.
-  const getReportCandidatesAtPixel = useCallback((pixel: number[]): ReportMapChoiceCandidate[] => {
-    if (!map) return [];
-
-    const remoteMembers = getRemoteReportMembersAtPixel(map, pixel);
-    if (remoteMembers.length > 0) {
-      return buildRemoteReportCandidates(remoteMembers);
-    }
-
-    const localCandidates: ReportMapChoiceCandidate[] = [];
-
-    map.forEachFeatureAtPixel(
-      pixel,
-      (featureLike, layerLike) => {
-        if (!(featureLike instanceof Feature) || !isLocalReportLayer(layerLike)) {
-          return undefined;
-        }
-
-        const reportId = Number(featureLike.get('reportId'));
-        if (!Number.isFinite(reportId)) {
-          return undefined;
-        }
-
-        const status = String(featureLike.get('status'));
-        localCandidates.push({
-          key: `local-${reportId}`,
-          label: `${t('reports.groupReports.reportNumber')}${reportId}`,
-          secondaryLabel: t(`reports.status.${status}`, status),
-          source: 'local',
-          reportId,
-        });
-        // Only the first report found: the reports saved on the phone are not grouped on the map.
-        return true;
-      },
-      {
-        hitTolerance: COMMUNITY_FEATURE_CONSULTATION_HIT_TOLERANCE,
-        layerFilter: (layer) => isLocalReportLayer(layer),
-      }
-    );
-
-    return localCandidates;
-  }, [buildRemoteReportCandidates, map, t]);
-
   useEffect(() => {
     if (!map || disabled || selectedReport || isReportChoiceOpen) {
       return;
     }
 
+    const buildRemoteReportCandidates = (members: Feature[]): ReportMapChoiceCandidate[] => {
+      const candidates: ReportMapChoiceCandidate[] = [];
+
+      for (const member of members) {
+        const reportInfo = getRemoteReportChoiceInfo(member);
+        if (!reportInfo) {
+          continue;
+        }
+
+        const statusLabel = reportInfo.status
+          ? t(`reports.status.${reportInfo.status}`, reportInfo.status)
+          : undefined;
+        const secondaryLabel = [reportInfo.themeName, statusLabel]
+          .filter((label): label is string => Boolean(label))
+          .join(' · ');
+
+        candidates.push({
+          key: `remote-${reportInfo.reportId}`,
+          label: `${t('reports.groupReports.reportNumber')}${reportInfo.reportId}`,
+          secondaryLabel: secondaryLabel || undefined,
+          source: 'remote',
+          reportId: reportInfo.reportId,
+        });
+      }
+
+      return candidates;
+    };
+
     const handleMapSingleClick = (event: MapBrowserEvent) => {
       const remoteMembers = getRemoteReportMembersAtPixel(map, event.pixel);
       // Nearby points: zoom in a step. Coincident points, or already at max zoom: open a chooser.
-      if (canZoomToSeparateCluster(map, remoteMembers)) {
+      if (remoteMembers.length > 1 && canZoomToSeparateCluster(map, remoteMembers)) {
         zoomToClusterFeatures(map, remoteMembers);
         return;
       }
 
-      const candidates = getReportCandidatesAtPixel(event.pixel);
-      if (candidates.length === 0) {
+      if (remoteMembers.length > 0) {
+        const candidates = buildRemoteReportCandidates(remoteMembers);
+        if (candidates.length === 1) {
+          setReportCandidates([]);
+          openReportDetails(candidates[0]);
+          return;
+        }
+
+        if (candidates.length > 1) {
+          setReportCandidates(candidates);
+          setIsReportChoiceOpen(true);
+        }
+
         return;
       }
 
-      if (onReportCandidatesAtPixel?.(event.pixel, candidates)) {
+      let reportHit: ReportFeatureHit | null = null;
+
+      map.forEachFeatureAtPixel(
+        event.pixel,
+        (featureLike, layerLike) => {
+          if (!(featureLike instanceof Feature) || !isLocalReportLayer(layerLike)) {
+            return undefined;
+          }
+
+          const reportId = Number(featureLike.get('reportId'));
+          if (!Number.isFinite(reportId)) {
+            return undefined;
+          }
+
+          reportHit = { source: 'local', reportId };
+          return true;
+        },
+        {
+          hitTolerance: COMMUNITY_FEATURE_CONSULTATION_HIT_TOLERANCE,
+          layerFilter: (layer) => isLocalReportLayer(layer),
+        }
+      );
+
+      if (reportHit === null) {
         return;
       }
 
-      if (candidates.length === 1) {
-        setReportCandidates([]);
-        openReportDetails(candidates[0]);
-        return;
-      }
-
-      setReportCandidates(candidates);
-      setIsReportChoiceOpen(true);
+      setReportCandidates([]);
+      openReportDetails(reportHit);
     };
 
     map.on('singleclick', handleMapSingleClick);
@@ -219,15 +201,7 @@ export function useLocalReportFeatureConsultation({
     return () => {
       map.un('singleclick', handleMapSingleClick);
     };
-  }, [
-    disabled,
-    getReportCandidatesAtPixel,
-    isReportChoiceOpen,
-    map,
-    onReportCandidatesAtPixel,
-    openReportDetails,
-    selectedReport,
-  ]);
+  }, [disabled, isReportChoiceOpen, map, openReportDetails, selectedReport, t]);
 
   return {
     selectedReport,
@@ -237,7 +211,5 @@ export function useLocalReportFeatureConsultation({
     closeReportChoice,
     closeReportDetails,
     goBackFromReportDetails,
-    getReportCandidatesAtPixel,
-    openReportDetails,
   };
 }

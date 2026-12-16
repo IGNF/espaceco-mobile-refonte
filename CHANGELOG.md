@@ -10,23 +10,10 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 ### Added
 
 ### Changed
+- Le message "Géolocalisation" du tour guidé mentionne maintenant le double tap sur l'icône pour recentrer automatiquement sur sa position (ticket [#99](https://github.com/IGNF/espaceco-mobile-refonte/issues/99))
 
 ### Fixed
-
-## [4.2.0] - 2026-12-xx
-
-### Added
-- Ajout des contenu des réponses dans la fiche du signalement (ticket [#108](https://github.com/IGNF/espaceco-mobile-refonte/issues/108))
-- L'objet de guichet dont la fiche est ouverte est mis en évidence sur la carte : contour orange bordé de blanc pour une ligne ou une surface (sans remplissage), anneau autour du symbole pour un point (ticket [#114](https://github.com/IGNF/espaceco-mobile-refonte/issues/114))
-
-### Changed
-- Quand plusieurs objets d'un guichet sont superposés, le retour à la liste des objets remet la carte comme au moment où on l'a touchée, pour revoir tous les objets (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
-
-### Fixed
-- Toucher la carte là où un signalement se trouve sur un objet de guichet n'ouvre plus la fiche du signalement et celle de l'objet en même temps : une liste « Choisir un objet ou un signalement » propose les objets et le signalement, distingué par un tag « Signalement ». Le retour depuis la fiche choisie ramène à cette liste
-- La carte se cale maintenant sur chaque objet de guichet choisi, en zoomant en avant comme en arrière : elle ne faisait que dézoomer, et restait trop loin d'un petit objet choisi après un grand (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
-- Les signalements envoyés depuis l'application ne sont plus indiqués comme « Saisie sur le site web » : l'application les déclare maintenant comme saisis depuis un smartphone (ticket [#117](https://github.com/IGNF/espaceco-mobile-refonte/issues/117))
-- Un signalement lié à un objet surfacique d'un guichet n'est plus refusé : l'API le refusait avec l'erreur « [sketch error] type and geometry are incompatible » quand la géométrie de l'objet était multiple (MultiPolygon), comme pour la plupart des objets de la BDUni. Corrigé dans mobile-core 1.0.9, qui corrige aussi le type envoyé pour les lignes multiples (ticket [#116](https://github.com/IGNF/espaceco-mobile-refonte/issues/116))
+- Dans le tour guidé, le bouton de géolocalisation est de nouveau mis en surbrillance à l'étape "Géolocalisation" (ticket [#99](https://github.com/IGNF/espaceco-mobile-refonte/issues/99))
 
 ## [0.0.27] - 2026-11-27
 
@@ -38,14 +25,12 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 - La page de création d'un signalement GNSS s'ouvre maintenant en modale flottante (ticket [#97](https://github.com/IGNF/espaceco-mobile-refonte/issues/97))
 - Chargement initial plus rapide : le premier centrage utilise une position récente déjà connue du téléphone (moins de 30 s, sur Android) et se fait sans animation, et la géolocalisation n'attend plus qu'une fois en cas de délai dépassé (15 s au plus au lieu de 30) (ticket [#100](https://github.com/IGNF/espaceco-mobile-refonte/issues/100))
 - Les messages affichés lors du tour guidé (à la première ouverture) comportent maintenant une mention de l'appui long pour créer un nouveau signalement (l'ajout du label "ou des coordonnées" a été traité avec le ticket 41) (ticket [#99](https://github.com/IGNF/espaceco-mobile-refonte/issues/99))
-- Le message "Géolocalisation" du tour guidé mentionne maintenant le double tap sur l'icône pour recentrer automatiquement sur sa position (ticket [#99](https://github.com/IGNF/espaceco-mobile-refonte/issues/99))
 
 ### Fixed
 - Le message "Une erreur est survenue lors du chargement de l'application" ne s'affiche plus quand le chargement initial dépasse 20 s : ce n'était pas une erreur. Seul un message d'information s'affiche désormais, si des données du guichet sont encore en cours de chargement (ticket [#100](https://github.com/IGNF/espaceco-mobile-refonte/issues/100))
 - Au premier lancement, la carte se centre maintenant bien sur la position de l'utilisateur après l'acceptation de la permission de localisation (ticket [#100](https://github.com/IGNF/espaceco-mobile-refonte/issues/100))
 - Sur Android, la position approximative est maintenant acceptée pour centrer la carte (ticket [#100](https://github.com/IGNF/espaceco-mobile-refonte/issues/100))
 - Un appui long sur la carte n'ouvre plus en même temps la sélection des objets du guichet, des signalements ou des croquis situés sous le doigt (ticket [#98](https://github.com/IGNF/espaceco-mobile-refonte/issues/98))
-- Dans le tour guidé, le bouton de géolocalisation est de nouveau mis en surbrillance à l'étape "Géolocalisation" (ticket [#99](https://github.com/IGNF/espaceco-mobile-refonte/issues/99))
 
 ### Security
 - Passage de Capacitor (`@capacitor/android`, `@capacitor/ios`, `@capacitor/core`, `@capacitor/cli`) en 8.6.3 pour corriger la faille [GHSA-jjx3-p5hf-mvvc](https://github.com/ionic-team/capacitor/security/advisories/GHSA-jjx3-p5hf-mvvc) (routes internes et parcours de chemin permettant à du contenu non fiable de s'exécuter avec l'origine de l'app)
