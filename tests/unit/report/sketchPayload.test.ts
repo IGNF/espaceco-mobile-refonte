@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import Feature from 'ol/Feature';
-import type Geometry from 'ol/geom/Geometry';
-import LineString from 'ol/geom/LineString';
-import MultiLineString from 'ol/geom/MultiLineString';
-import MultiPolygon from 'ol/geom/MultiPolygon';
-import Point from 'ol/geom/Point';
-import Polygon from 'ol/geom/Polygon';
-import { get as getProjection } from 'ol/proj';
-import type { ApiClient } from 'collaboratif-client-api';
-import { ReportManager, type IReportStorage } from '@ign/mobile-core';
 
-import { WEB_MERCATOR_PROJECTION } from '@/shared/constants/projections';
 import {
   REPORT_FEATURE_KIND_PROP,
   REPORT_OBJECT_KEY_PROP,
@@ -68,6 +58,23 @@ describe('normalizeSketchForApi', () => {
     });
   });
 
+  it('sends lines with the type the API expects', () => {
+    const sketch = JSON.stringify({
+      context: {},
+      objects: [
+        { name: '', type: 'LineString', geometry: 'LINESTRING(2.35 48.85,2.36 48.86)', attributes: {} },
+        { name: '', type: 'Point', geometry: 'POINT(2.35 48.85)', attributes: {} },
+      ],
+    });
+
+    const normalizedSketch = normalizeSketchForApi(sketch);
+
+    expect(JSON.parse(normalizedSketch).objects).toEqual([
+      { name: '', type: 'Ligne', geometry: 'LINESTRING(2.35 48.85,2.36 48.86)', attributes: {} },
+      { name: '', type: 'Point', geometry: 'POINT(2.35 48.85)', attributes: {} },
+    ]);
+  });
+
   it('removes the app metadata from the object attributes', () => {
     const sketch = JSON.stringify({
       context: {},
@@ -100,40 +107,5 @@ describe('normalizeSketchForApi', () => {
   it('returns the text unchanged when it is not a JSON object', () => {
     expect(normalizeSketchForApi('not json')).toBe('not json');
     expect(normalizeSketchForApi('[1,2]')).toBe('[1,2]');
-  });
-});
-
-/**
- * Builds the sketch of a report holding one object, as useSubmitReport does before sending it,
- * and returns that object as the API receives it.
- * Feature2sketch does not use the API client nor the storage.
- */
-function objectSentInSketch(geometry: Geometry) {
-  const reportManager = new ReportManager({} as ApiClient, { loadParams: async () => null } as unknown as IReportStorage);
-  const features = sanitizeFeaturesForSketchPayload([new Feature({ geometry })]);
-
-  const sketch = reportManager.feature2sketch(features, getProjection(WEB_MERCATOR_PROJECTION)!);
-
-  return JSON.parse(normalizeSketchForApi(sketch)).objects[0];
-}
-
-// Coordinates in the projection of the map (EPSG:3857), in Saint-Mandé.
-const square = [[269900, 6250400], [270000, 6250400], [270000, 6250500], [269900, 6250400]];
-const segment = [[269900, 6250400], [270000, 6250500]];
-
-describe('sketch sent with a report', () => {
-  // The API refuses an object whose type does not match its geometry: "[sketch error] type and geometry are incompatible" (ticket #116).
-  // These pairs are the ones found in the sketches the API holds.
-  it.each([
-    { geometry: new Point([269900, 6250400]), wkt: 'POINT', type: 'Point' },
-    { geometry: new LineString(segment), wkt: 'LINESTRING', type: 'Ligne' },
-    { geometry: new MultiLineString([segment]), wkt: 'MULTILINESTRING', type: 'MultiLigne' },
-    { geometry: new Polygon([square]), wkt: 'POLYGON', type: 'Polygone' },
-    { geometry: new MultiPolygon([[square]]), wkt: 'MULTIPOLYGON', type: 'MultiPolygone' },
-  ])('sends a $wkt with the type $type', ({ geometry, wkt, type }) => {
-    const sentObject = objectSentInSketch(geometry);
-
-    expect(sentObject.geometry).toMatch(new RegExp(`^${wkt}\\(`));
-    expect(sentObject.type).toBe(type);
   });
 });

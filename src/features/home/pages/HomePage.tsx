@@ -56,26 +56,20 @@ import type { LayerGroupId } from "@/features/map/types/layerGroups";
 import { useLayers } from "@/features/map/hooks/useLayers";
 import { useCommunityMapLayers } from "@/features/map/hooks/useCommunityMapLayers";
 import { useCommunityFeatureConsultation } from "@/features/map/hooks/useCommunityFeatureConsultation";
-import { useCommunityFeatureHighlight } from "@/features/map/hooks/useCommunityFeatureHighlight";
 import { useDirectContributionLayers } from "@/features/map/hooks/useDirectContributionLayers";
 import { useDirectContributionSession } from "@/features/map/hooks/useDirectContributionSession";
 import { useOfflineRasterMapLayers } from "@/features/map/hooks/useOfflineRasterMapLayers";
 import { useMountedCommunityVectorLayers } from "@/features/map/hooks/useMountedCommunityVectorLayers";
 import { useSignalementMapLayers } from "@/features/map/hooks/useSignalementMapLayers";
-import {
-  useLocalReportFeatureConsultation,
-  type ReportMapChoiceCandidate,
-} from "@/features/map/hooks/useLocalReportFeatureConsultation";
+import { useLocalReportFeatureConsultation } from "@/features/map/hooks/useLocalReportFeatureConsultation";
 import { useMapLongPress, type MapLongPressCoordinate } from "@/features/map/hooks/useMapLongPress";
 import { useUserLocationMarker } from "@/features/home/hooks/useUserLocationMarker";
 import { DirectContributionMapOverlay } from "@/features/map/components/DirectContributionMapOverlay";
 import { MapMeasureBar } from "@/features/map/components/MapMeasureBar";
 import { useMapMeasureSession } from "@/features/map/hooks/useMapMeasureSession";
-import { FeatureChoiceAlert, type FeatureChoiceItem } from "@/features/map/components/FeatureChoiceAlert";
+import { FeatureChoiceAlert } from "@/features/map/components/FeatureChoiceAlert";
 import { DirectContributionConflictAlert } from "@/features/map/components/DirectContributionConflictAlert";
 import type { DirectContributionFeatureCandidate } from "@/features/map/types/directContributionFeatureCandidate";
-import { frameCommunityFeature } from "@/features/map/utils/communityFeatureFraming";
-import { canZoomToSeparateCluster, getRemoteReportMembersAtPixel } from "@/features/map/utils/reportClusters";
 import { getCommunityLayerDirectContributionState } from "@/domain/community/directContribution";
 import styles from "./HomePage.module.css";
 import { overlayRoutes } from "@/app/router/routes";
@@ -127,7 +121,6 @@ function ReportPlacementPointer({ map }: { map: OlMap }) {
 interface PendingMapWorkChoice {
   sketch: Feature<Geometry>;
   featureCandidates: DirectContributionFeatureCandidate[];
-  reportCandidates: ReportMapChoiceCandidate[];
 }
 
 export function HomePage() {
@@ -312,8 +305,6 @@ export function HomePage() {
   const [isGnssThemePickerOpen, setIsGnssThemePickerOpen] = useState(false);
   const [longPressMapAction, setLongPressMapAction] = useState<MapLongPressCoordinate | null>(null);
   const [pendingMapWorkChoice, setPendingMapWorkChoice] = useState<PendingMapWorkChoice | null>(null);
-  // A report chosen in the list of what is under the tapped point: going back from it shows the list again.
-  const [isReportChosenInFeatureChoice, setIsReportChosenInFeatureChoice] = useState(false);
   const [isCommunitySwitchLoading, setIsCommunitySwitchLoading] = useState(false);
   const [hasObservedCommunitySwitchLoading, setHasObservedCommunitySwitchLoading] = useState(false);
   const { hasMapPanel, insetRight, insetBottom } = useMapPanel();
@@ -324,13 +315,9 @@ export function HomePage() {
   const getCommunityCandidatesAtPixelRef = useRef<
     (pixel: number[]) => DirectContributionFeatureCandidate[]
   >(() => []);
-  const getReportCandidatesAtPixelRef = useRef<
-    (pixel: number[]) => ReportMapChoiceCandidate[]
-  >(() => []);
   const isFastReportFlowActive = fastReportFlow.isActive || gnssReportTemplate !== null;
   const {
     featureCandidates: consultationFeatureCandidates,
-    reportCandidates: consultationReportCandidates,
     selectedFeatureCandidate: consultedFeatureCandidate,
     isFeatureChoiceOpen: isConsultationFeatureChoiceOpen,
     selectFeatureCandidate: selectConsultedFeatureCandidate,
@@ -352,11 +339,6 @@ export function HomePage() {
       activeOverlay === '/offline' ||
       hasMapPanel,
     onCandidatesAtPixel: (pixel, featureCandidates) => {
-      if (canZoomToSeparateCluster(map!, getRemoteReportMembersAtPixel(map!, pixel))) {
-        // The map zooms in on the group of reports: the objects wait for the next tap.
-        return true;
-      }
-
       const sketches = getGpsSketchesAtPixelRef.current(pixel);
       if (sketches.length === 0) {
         return false;
@@ -365,11 +347,9 @@ export function HomePage() {
       setPendingMapWorkChoice({
         sketch: sketches[0],
         featureCandidates,
-        reportCandidates: getReportCandidatesAtPixelRef.current(pixel),
       });
       return true;
     },
-    getReportCandidatesAtPixel: (pixel) => getReportCandidatesAtPixelRef.current(pixel),
   });
   useEffect(() => {
     getCommunityCandidatesAtPixelRef.current = getConsultationFeatureCandidatesAtPixel;
@@ -662,6 +642,28 @@ export function HomePage() {
     submittingByLayerKey,
   ]);
 
+  const activeFeatureChoiceCandidates = isDirectContributionFeatureChoiceOpen
+    ? directContributionFeatureCandidates
+    : consultationFeatureCandidates;
+
+  const handleSelectFeatureCandidate = (candidateKey: string) => {
+    if (isDirectContributionFeatureChoiceOpen) {
+      selectDirectContributionFeatureCandidate(candidateKey);
+      return;
+    }
+
+    selectConsultedFeatureCandidate(candidateKey);
+  };
+
+  const handleCloseFeatureChoice = () => {
+    if (isDirectContributionFeatureChoiceOpen) {
+      closeDirectContributionFeatureChoice();
+      return;
+    }
+
+    closeConsultationFeatureChoice();
+  };
+
   const handleLogout = async () => {
     setActiveOverlay(null);
 
@@ -697,8 +699,6 @@ export function HomePage() {
     closeReportChoice: closeLocalReportChoice,
     closeReportDetails: closeLocalReportDetails,
     goBackFromReportDetails: goBackFromLocalReportDetails,
-    getReportCandidatesAtPixel,
-    openReportDetails: openLocalReportDetails,
   } = useLocalReportFeatureConsultation({
     map,
     disabled:
@@ -717,76 +717,7 @@ export function HomePage() {
       isConsultationFeatureChoiceOpen ||
       isHomeLoadingOverlayVisible ||
       shouldShowOnboarding,
-    onReportCandidatesAtPixel: (pixel) => {
-      // Objects are under the reports too: the consultation of the objects lists the reports with them.
-      return getCommunityCandidatesAtPixelRef.current(pixel).length > 0;
-    },
   });
-  useEffect(() => {
-    getReportCandidatesAtPixelRef.current = getReportCandidatesAtPixel;
-  }, [getReportCandidatesAtPixel]);
-
-  // The consultation keeps its list after it is closed: it only matters while that list is the one shown.
-  const hasConsultationReportCandidates =
-    !isDirectContributionFeatureChoiceOpen && consultationReportCandidates.length > 0;
-
-  // The reports under the tapped point come first, with a tag that sets them apart from the objects.
-  const consultationChoiceCandidates: FeatureChoiceItem[] = [
-    ...consultationReportCandidates.map((candidate) => ({
-      ...candidate,
-      tag: t('layers.directContribution.objectChoice.reportTag'),
-    })),
-    ...consultationFeatureCandidates,
-  ];
-
-  const activeFeatureChoiceCandidates = isDirectContributionFeatureChoiceOpen
-    ? directContributionFeatureCandidates
-    : consultationChoiceCandidates;
-
-  const handleSelectFeatureCandidate = (candidateKey: string) => {
-    if (isDirectContributionFeatureChoiceOpen) {
-      selectDirectContributionFeatureCandidate(candidateKey);
-      return;
-    }
-
-    const reportCandidate = consultationReportCandidates.find(
-      (candidate) => candidate.key === candidateKey
-    );
-    if (reportCandidate) {
-      setIsReportChosenInFeatureChoice(true);
-      closeConsultationFeatureChoice();
-      openLocalReportDetails(reportCandidate);
-      return;
-    }
-
-    selectConsultedFeatureCandidate(candidateKey);
-  };
-
-  const handleCloseFeatureChoice = () => {
-    if (isDirectContributionFeatureChoiceOpen) {
-      closeDirectContributionFeatureChoice();
-      return;
-    }
-
-    closeConsultationFeatureChoice();
-  };
-
-  const handleReportDetailsBack = () => {
-    if (isReportChosenInFeatureChoice) {
-      setIsReportChosenInFeatureChoice(false);
-      closeLocalReportDetails();
-      goBackFromConsultedFeatureDetails();
-      return;
-    }
-
-    goBackFromLocalReportDetails();
-  };
-
-  const handleReportDetailsClose = () => {
-    setIsReportChosenInFeatureChoice(false);
-    closeLocalReportDetails();
-    closeConsultedFeatureDetails();
-  };
 
   useEffect(() => {
     if (!isCommunitySwitchLoading || !hasObservedCommunitySwitchLoading || isAppDataLoading) {
@@ -855,7 +786,6 @@ export function HomePage() {
       setPendingMapWorkChoice({
         sketch,
         featureCandidates,
-        reportCandidates: getReportCandidatesAtPixelRef.current(pixel),
       });
       return true;
     },
@@ -942,13 +872,16 @@ export function HomePage() {
 
     const frame = window.requestAnimationFrame(() => {
       map.updateSize();
-      frameCommunityFeature(map.getView(), extent);
+      const zoom = map.getView().getZoom();
+      map.getView().fit(extent, {
+        padding: [48, 48, 48, 48],
+        maxZoom: zoom ?? 18,
+        duration: 250,
+      });
     });
 
     return () => window.cancelAnimationFrame(frame);
   }, [framedFeature, insetBottom, insetRight, map]);
-
-  useCommunityFeatureHighlight(map, consultedFeatureCandidate?.feature ?? null);
 
   const openReportFromGpsSketch = useCallback((draft: GpsSketchReportDraft) => {
     setReportType('standard');
@@ -980,7 +913,7 @@ export function HomePage() {
     if (!choice) return;
 
     setPendingMapWorkChoice(null);
-    openConsultationFeatureCandidates(choice.featureCandidates, choice.reportCandidates);
+    openConsultationFeatureCandidates(choice.featureCandidates);
   };
 
   const handleChooseTraceWork = () => {
@@ -1339,7 +1272,7 @@ export function HomePage() {
         onEdit={handleEditConsultedFeature}
         onReport={handleReportConsultedFeature}
         onBack={
-          consultationChoiceCandidates.length > 1
+          consultationFeatureCandidates.length > 1
             ? goBackFromConsultedFeatureDetails
             : undefined
         }
@@ -1349,9 +1282,12 @@ export function HomePage() {
       <ReportDetailsPage
         isOpen={selectedLocalReport !== null}
         report={selectedLocalReport}
-        onBack={handleReportDetailsBack}
-        onClose={handleReportDetailsClose}
-        onDraftSentOrDeleted={handleReportDetailsClose}
+        onBack={
+          localReportCandidates.length > 1
+            ? goBackFromLocalReportDetails
+            : closeLocalReportDetails
+        }
+        onClose={closeLocalReportDetails}
         map={map}
         vectorLayers={vectorLayers}
         onSearchPanelVisibilityChange={setIsSearchOpen}
@@ -1361,20 +1297,10 @@ export function HomePage() {
 
       <FeatureChoiceAlert
         isOpen={isDirectContributionFeatureChoiceOpen || isConsultationFeatureChoiceOpen}
-        title={
-          hasConsultationReportCandidates
-            ? t('layers.directContribution.objectChoice.titleWithReports')
-            : t('layers.directContribution.objectChoice.title')
-        }
-        subtitle={
-          hasConsultationReportCandidates
-            ? t('layers.directContribution.objectChoice.subtitleWithReports', {
-              count: activeFeatureChoiceCandidates.length,
-            })
-            : t('layers.directContribution.objectChoice.subtitle', {
-              count: activeFeatureChoiceCandidates.length,
-            })
-        }
+        title={t('layers.directContribution.objectChoice.title')}
+        subtitle={t('layers.directContribution.objectChoice.subtitle', {
+          count: activeFeatureChoiceCandidates.length,
+        })}
         cancelLabel={t('layers.directContribution.objectChoice.actions.cancel')}
         candidates={activeFeatureChoiceCandidates}
         onSelectCandidate={handleSelectFeatureCandidate}
