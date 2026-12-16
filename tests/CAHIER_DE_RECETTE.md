@@ -16,7 +16,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | Cas | Statut | Tests | Reste à faire / écarts |
 | --- | :-: | --- | --- |
 | 1.0 Création du compte de test | ✋ | `account` : liste des groupes et demande d'affiliation en attente | Création du compte et validation par mail : site web |
-| 1.1 Connexion via l'API-v4 et plus | 🟡 | `startup` : page de connexion sans session, « Bonjour… » et choix du groupe ; `account` : informations du compte, déconnexion | Saisie des identifiants sur le vrai SSO (bons et mauvais) |
+| 1.1 Connexion via l'API-v4 et plus | 🟡 | `startup` : page de connexion sans session, retour du SSO (code échangé, refus), « Bonjour… » et choix du groupe ; `account` : informations du compte, déconnexion | Saisie des identifiants sur le vrai SSO (bons et mauvais) |
 | 1.1 Connexion (ancien) | ➖ | | Connexion depuis les paramètres, comptes sai1 à sai4 : ancienne application |
 | 1.4 Persistance de connexion | ✅ | `account` | |
 | 1.6 Déconnexion | ✅ | `account` (confirmer, annuler) | |
@@ -71,7 +71,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | 5.1k Créer (croquis) | ✋ | | Dessin sur la carte |
 | 5.2a Consulter (simple) | ✋ | | Appui sur un signalement de la carte |
 | 5.2b Consulter (liste) | ✅ | `groupReports` : fiche, réponses (repliées à l'ouverture, la plus récente d'abord) | Centrage de la carte. L'étape 5 (légendes du guichet) n'est pas couverte. La forme des réponses dans l'API est supposée d'après l'ancienne appli, à vérifier sur la qualif |
-| 5.3a Avancé (lier un objet) | ✋ | | Sélection d'objets sur la carte |
+| 5.3a Avancé (lier un objet) | 🟡 | `objectReport` : surface (MultiPolygon) et ligne d'un guichet signalées depuis leur fiche, croquis envoyé avec le type attendu par l'API (ticket #116) | Sélection d'objets sur la carte depuis le formulaire |
 | 5.3b Avancé (lier un objet WMS) | ✋ | | Sélection d'objets sur la carte |
 | 5.3c Avancé (lier une trace GPS) | ✋ | | GNSS réel |
 | 5.3d Changer de groupe | ✅ | `account`, `reportCreation` | Le changement se fait dans Mon compte > Mes groupes |
