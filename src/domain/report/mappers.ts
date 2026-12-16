@@ -1,5 +1,5 @@
 import type { Report, ReportStatus } from '@ign/mobile-core';
-import type { AppReport } from './models';
+import type { AppReport, ReportReply } from './models';
 
 /**
  * Author/User info from API
@@ -39,7 +39,9 @@ export interface ApiReply {
   id: number;
   author: ApiAuthor;
   title: string;
-  // ... other fields
+  content: string;
+  status: string;
+  date: string;
 }
 
 /**
@@ -85,6 +87,17 @@ function extractThemeId(attributes?: ApiThemeAttribute[]): number {
   return attributes[0]?.community || 0;
 }
 
+function mapApiReplyToReportReply(apiReply: ApiReply): ReportReply {
+  return {
+    id: apiReply.id,
+    authorName: apiReply.author.username,
+    title: apiReply.title,
+    content: apiReply.content,
+    status: apiReply.status as ReportStatus,
+    date: new Date(apiReply.date),
+  };
+}
+
 export function mapApiReportToAppReport(apiReport: ApiReportResponse): AppReport {
   const themeName = extractThemeName(apiReport.attributes);
 
@@ -113,7 +126,7 @@ export function mapApiReportToAppReport(apiReport: ApiReportResponse): AppReport
     deviceVersion: apiReport.device_version,
     inputDevice: apiReport.input_device,
     sketchXml: apiReport.sketch_xml,
-    replies: apiReport.replies,
+    replies: apiReport.replies?.map(mapApiReplyToReportReply),
     attachments: apiReport.attachments,
   };
 }
@@ -121,6 +134,11 @@ export function mapApiReportToAppReport(apiReport: ApiReportResponse): AppReport
 export function mapApiReportsToAppReports(apiReports: ApiReportResponse[]): AppReport[] {
   return apiReports.map(mapApiReportToAppReport);
 }
+
+/**
+ * Tells the API that the report comes from the mobile app.
+ */
+const REPORT_INPUT_DEVICE = 'PHONE';
 
 /**
  * Convert a local Report to the API request body format.
@@ -132,7 +150,7 @@ export function mapAppReportToApiBody(report: Report, communityId: number): Reco
     comment: report.comment,
     status: report.status,
     sketch: report.sketch,
-    input_device: report.inputDevice,
+    input_device: REPORT_INPUT_DEVICE,
     device_version: report.deviceVersion,
   };
 

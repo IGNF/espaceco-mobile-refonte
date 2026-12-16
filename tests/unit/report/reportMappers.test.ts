@@ -69,6 +69,28 @@ describe('mapApiReportToAppReport', () => {
 
     expect(report.userId).toBe(42);
   });
+
+  it('keeps the author name, the status and the date of each reply', () => {
+    const report = mapApiReportToAppReport(apiReportWith({
+      replies: [{
+        id: 7,
+        author: { id: 42, username: 'agent' },
+        title: 'Vérification',
+        content: 'Route rouverte',
+        status: 'valid',
+        date: '2026-11-04T08:30:00+01:00',
+      }],
+    }));
+
+    expect(report.replies).toEqual([{
+      id: 7,
+      authorName: 'agent',
+      title: 'Vérification',
+      content: 'Route rouverte',
+      status: 'valid',
+      date: new Date('2026-11-04T08:30:00+01:00'),
+    }]);
+  });
 });
 
 describe('mapAppReportToApiBody', () => {
@@ -103,6 +125,13 @@ describe('mapAppReportToApiBody', () => {
     );
 
     expect(JSON.parse(body.attributes).attributes).toEqual({ nature: 'Chemin' });
+  });
+
+  it('tells the API that the report comes from the mobile app', () => {
+    // Without input_device, the website shows "Saisie sur le site web" (ticket #117).
+    const body = mapAppReportToApiBody(reportWith({}), 5);
+
+    expect(body.input_device).toBe('PHONE');
   });
 
   it('sends no attributes when the report has none', () => {

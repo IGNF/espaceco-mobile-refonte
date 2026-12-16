@@ -16,7 +16,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | Cas | Statut | Tests | Reste à faire / écarts |
 | --- | :-: | --- | --- |
 | 1.0 Création du compte de test | ✋ | `account` : liste des groupes et demande d'affiliation en attente | Création du compte et validation par mail : site web |
-| 1.1 Connexion via l'API-v4 et plus | 🟡 | `startup` : page de connexion sans session, « Bonjour… » et choix du groupe ; `account` : informations du compte, déconnexion | Saisie des identifiants sur le vrai SSO (bons et mauvais) |
+| 1.1 Connexion via l'API-v4 et plus | 🟡 | `startup` : page de connexion sans session, retour du SSO (code échangé, refus), « Bonjour… » et choix du groupe ; `account` : informations du compte, déconnexion | Saisie des identifiants sur le vrai SSO (bons et mauvais) |
 | 1.1 Connexion (ancien) | ➖ | | Connexion depuis les paramètres, comptes sai1 à sai4 : ancienne application |
 | 1.4 Persistance de connexion | ✅ | `account` | |
 | 1.6 Déconnexion | ✅ | `account` (confirmer, annuler) | |
@@ -70,8 +70,8 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | 5.1j Créer (thème lié à une table) | ✅ | `report`, `reportCreation` : titres des colonnes, libellés des listes, valeurs par défaut, valeurs manquantes, longueurs et limites | La forme de ces thèmes dans l'API est supposée d'après l'ancienne appli, à vérifier sur la qualif (thème 375) |
 | 5.1k Créer (croquis) | ✋ | | Dessin sur la carte |
 | 5.2a Consulter (simple) | ✋ | | Appui sur un signalement de la carte |
-| 5.2b Consulter (liste) | ✅ | `groupReports` | Centrage de la carte. L'étape 5 (légendes du guichet) n'est pas couverte |
-| 5.3a Avancé (lier un objet) | ✋ | | Sélection d'objets sur la carte |
+| 5.2b Consulter (liste) | ✅ | `groupReports` : fiche, réponses (repliées à l'ouverture, la plus récente d'abord) | Centrage de la carte. L'étape 5 (légendes du guichet) n'est pas couverte. La forme des réponses dans l'API est supposée d'après l'ancienne appli, à vérifier sur la qualif |
+| 5.3a Avancé (lier un objet) | 🟡 | `objectReport` : surface (MultiPolygon) et ligne d'un guichet signalées depuis leur fiche, croquis envoyé avec le type attendu par l'API (ticket #116) | Sélection d'objets sur la carte depuis le formulaire |
 | 5.3b Avancé (lier un objet WMS) | ✋ | | Sélection d'objets sur la carte |
 | 5.3c Avancé (lier une trace GPS) | ✋ | | GNSS réel |
 | 5.3d Changer de groupe | ✅ | `account`, `reportCreation` | Le changement se fait dans Mon compte > Mes groupes |
@@ -83,7 +83,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | 5.6a, 5.6b, 5.6c Visualiser | ✋ | | Comparaison avec le site web, signalements dessinés sur la carte |
 | 5.7a à 5.7d Filtrer | ✅ | `groupReports` : thème, statut, « Mes signalements », date, plusieurs filtres, effacement | Les filtres s'appliquent à la liste « Signalements du groupe », pas à la carte. Seuls 4 statuts sont proposés (question pour la MOA) |
 | 5.8a Répondre | 🟡 | `groupReports` : statuts proposés, réponse obligatoire | La réponse part tout de suite : plus d'« Enregistrer » ni de réponse en attente. 9 statuts proposés au lieu de 6 |
-| 5.8b Valider | ✅ | `groupReports` : réponse, nouveau statut dans la fiche et dans la liste | Seul le nombre de réponses s'affiche, pas leur texte |
+| 5.8b Valider | ✅ | `groupReports` : réponse, nouveau statut dans la fiche et dans la liste | |
 | 5.8c Répondre avec conflit | ✋ | | Réponse croisée avec le site web |
 | 5.9 Cloner | ✅ | `groupReports` | Le clone devient un brouillon sans ouvrir de formulaire, et garde la position d'origine |
 | 5.10 Y aller | ✋ | | Application de navigation du téléphone |
@@ -94,7 +94,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | Cas | Statut | Tests | Reste à faire / écarts |
 | --- | :-: | --- | --- |
 | 6.1a Affichage d'un guichet | ✅ | `layers` : couches du nouveau groupe, groupe proposé pour un signalement | Œil du bloc Guichet |
-| 6.1b Consultation d'objets vecteur | ✋ | | Sélection d'objets sur la carte |
+| 6.1b Consultation d'objets vecteur | 🟡 | `guichetObjects` : choix parmi des objets superposés, carte cadrée sur chaque objet choisi (zoom arrière et avant), retour à la vue du toucher avec la liste, objet consulté mis en évidence sur la carte, signalements (brouillon ou du groupe) proposés dans la liste avec les objets, retour à la liste depuis un signalement, liste fermée après la suppression du brouillon choisi | Plus de bandeau en bas de l'écran : la fiche s'ouvre quand on touche un objet, et une liste propose les objets superposés, avec les signalements au même endroit (titre « Choisir un objet ou un signalement », tag « Signalement »). Reste à la main : apparence de la mise en évidence (contour d'une surface, anneau autour d'un point) |
 | 6.2b à 6.2f Modifier, annuler, champs dépendants | ✋ | | Édition d'objets sur la carte (automatisable plus tard en simulant les WFS) |
 | Contribution directe, envoi de plus de 40 modifications | ✅ | `directContribution` : brouillon de 45 modifications envoyé en deux transactions (40 + 5) | L'API n'accepte que 40 actions par transaction. Vérifier une fois sur la qualif que 40 actions passent |
 | Contribution directe, modification envoyée après un redémarrage | ✅ | `directContribution` : objet touché sur la carte, nom modifié, appli rechargée puis envoi avec le nouveau nom ; brouillon enregistré sans la liste des champs modifiés (mobile-core 1.0.7 et avant) | Bug corrigé dans mobile-core 1.0.8 : la modification partait sans les champs modifiés |

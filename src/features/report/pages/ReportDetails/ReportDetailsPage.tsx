@@ -13,6 +13,7 @@ import type { AppReport } from '@/domain/report/models';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCommunity } from '@/features/community/hooks/useCommunity';
 import { DraftReportsLimitAlerts } from '@/features/report/components/DraftReportsLimitAlerts';
+import { ReportReplies } from '@/features/report/components/ReportReplies/ReportReplies';
 import { useDraftReportsLimitGuard } from '@/features/report/hooks/useDraftReportsLimitGuard';
 import { useReportReply } from '@/features/report/hooks/useReportReply';
 import { useSubmitReport } from '@/features/report/hooks/useSubmitReport';
@@ -65,6 +66,8 @@ export interface ReportDetailsPageProps {
   report: AppReport | null;
   onClose: () => void;
   onBack: () => void;
+  // Called instead of onBack once the draft is sent or deleted, when the page shown before may still list it.
+  onDraftSentOrDeleted?: () => void;
   onReplySuccess?: (updatedReport: AppReport) => void;
   map?: OlMap | null;
   vectorLayers?: CommunityLayer[];
@@ -83,6 +86,7 @@ function ReportDetailsPageContent({
   report,
   onClose,
   onBack,
+  onDraftSentOrDeleted,
   onReplySuccess,
   map,
   vectorLayers,
@@ -302,9 +306,18 @@ function ReportDetailsPageContent({
     }
   };
 
+  const leaveSentOrDeletedDraft = () => {
+    if (onDraftSentOrDeleted) {
+      onDraftSentOrDeleted();
+      return;
+    }
+
+    onBack();
+  };
+
   const handleSendSuccessClose = () => {
     setIsSendSuccessOpen(false);
-    onBack();
+    leaveSentOrDeletedDraft();
   };
 
   const handleDeleteReport = () => {
@@ -373,7 +386,7 @@ function ReportDetailsPageContent({
         position: 'top',
       });
       setIsDeleteOpen(false);
-      onBack();
+      leaveSentOrDeletedDraft();
     } finally {
       setIsDeleting(false);
     }
@@ -519,11 +532,14 @@ function ReportDetailsPageContent({
               <span className={styles.detailLabel}>{t('reports.details.responses')} :</span>
               <span className={styles.detailValue}>
                 {responses.length > 0
-                  ? `${responses.length} réponse(s)`
+                  ? t('reports.details.responseCount', { count: responses.length })
                   : t('reports.details.noResponses')}
               </span>
             </div>
           </div>
+
+          {/* The key folds the replies again when another report is shown. */}
+          {responses.length > 0 && <ReportReplies key={report.id} replies={responses} />}
 
           <div className={styles.buttonContainer}>
             <>

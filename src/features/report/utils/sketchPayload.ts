@@ -62,10 +62,6 @@ function normalizeSketchObjectForApi(rawObject: unknown): unknown {
 
   const normalizedObject: JsonRecord = { ...rawObject };
 
-  if (normalizedObject.type === 'LineString') {
-    normalizedObject.type = 'Ligne';
-  }
-
   const rawAttributes = normalizedObject.attributes;
   if (isJsonRecord(rawAttributes)) {
     const sanitizedAttributes: JsonRecord = {};
@@ -92,7 +88,7 @@ export function sanitizeFeaturesForSketchPayload(features: unknown[]): Feature<G
  * Normalize full sketch JSON:
  * - "context" -> "contexte" (legacy API format)
  * - strip app-only attributes from objects
- * - normalize object type labels
+ * The type of each object is left as feature2sketch writes it: the one the API pairs with its geometry.
  */
 export function normalizeSketchForApi(sketchJson: string): string {
   try {

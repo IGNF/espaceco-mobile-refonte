@@ -27,6 +27,12 @@ export const REPORT_CLUSTER_FIT_DURATION_MS = 500;
 
 export const COMMUNITY_FEATURE_CONSULTATION_HIT_TOLERANCE = 16;
 
+// Framing of a community layer object chosen on the map.
+export const COMMUNITY_FEATURE_FRAMING_PADDING = [48, 48, 48, 48] as const;
+// A small object stops at this zoom, with the streets around it, instead of the maximum zoom of the map.
+export const COMMUNITY_FEATURE_FRAMING_MAX_ZOOM = 19;
+export const COMMUNITY_FEATURE_FRAMING_DURATION_MS = 250;
+
 // Finger-sized radius for picking a community layer object on a touch screen.
 export const LAYER_OBJECT_HIT_TOLERANCE = 32;
 
