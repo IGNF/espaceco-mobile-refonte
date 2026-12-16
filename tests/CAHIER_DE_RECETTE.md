@@ -16,7 +16,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | Cas | Statut | Tests | Reste à faire / écarts |
 | --- | :-: | --- | --- |
 | 1.0 Création du compte de test | ✋ | `account` : liste des groupes et demande d'affiliation en attente | Création du compte et validation par mail : site web |
-| 1.1 Connexion via l'API-v4 et plus | 🟡 | `startup` : page de connexion sans session, « Bonjour… » et choix du groupe ; `account` : informations du compte, déconnexion | Saisie des identifiants sur le vrai SSO (bons et mauvais) |
+| 1.1 Connexion via l'API-v4 et plus | 🟡 | `startup` : page de connexion sans session, retour du SSO (code échangé, refus), « Bonjour… » et choix du groupe ; `account` : informations du compte, déconnexion | Saisie des identifiants sur le vrai SSO (bons et mauvais) |
 | 1.1 Connexion (ancien) | ➖ | | Connexion depuis les paramètres, comptes sai1 à sai4 : ancienne application |
 | 1.4 Persistance de connexion | ✅ | `account` | |
 | 1.6 Déconnexion | ✅ | `account` (confirmer, annuler) | |
