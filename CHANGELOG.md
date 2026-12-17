@@ -16,7 +16,7 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 - L'ordre des couches du bloc « Fonds de carte » est gardé et respecté sur la carte : les fonds IGN et ceux du guichet se superposent dans l'ordre choisi. Seuls les fonds du guichet changeaient d'ordre, toujours dessinés au-dessus des fonds IGN, et l'ordre des fonds IGN revenait à celui par défaut
 - Un fond IGN aussi proposé par le guichet n'est plus dessiné deux fois sur la carte : comme dans le panneau, seul le fond IGN est affiché
 
-## [4.2.0] - 2026-12-xx
+## [4.2.0] - 2026-12-17
 
 ### Added
 - Ajout des contenu des réponses dans la fiche du signalement (ticket [#108](https://github.com/IGNF/espaceco-mobile-refonte/issues/108))
