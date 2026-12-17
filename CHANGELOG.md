@@ -8,19 +8,17 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 ## [Unreleased]
 
 ### Added
-- Les groupes du panneau « Mes couches » se déplacent par glisser-déposer, comme les couches dans un groupe : on peut par exemple dessiner « Mes flux » au-dessus du guichet. « Signalements » reste toujours en haut. L'ordre est gardé pour chaque groupe et chaque utilisateur, et inclus dans l'export des préférences (ticket [#112](https://github.com/IGNF/espaceco-mobile-refonte/issues/112))
 
 ### Changed
 
 ### Fixed
-- L'ordre des couches du bloc « Fonds de carte » est gardé et respecté sur la carte : les fonds IGN et ceux du guichet se superposent dans l'ordre choisi. Seuls les fonds du guichet changeaient d'ordre, toujours dessinés au-dessus des fonds IGN, et l'ordre des fonds IGN revenait à celui par défaut
-- Un fond IGN aussi proposé par le guichet n'est plus dessiné deux fois sur la carte : comme dans le panneau, seul le fond IGN est affiché
 
 ## [4.2.0] - 2026-12-17
 
 ### Added
 - Ajout des contenu des réponses dans la fiche du signalement (ticket [#108](https://github.com/IGNF/espaceco-mobile-refonte/issues/108))
 - L'objet de guichet dont la fiche est ouverte est mis en évidence sur la carte : contour orange bordé de blanc pour une ligne ou une surface (sans remplissage), anneau autour du symbole pour un point (ticket [#114](https://github.com/IGNF/espaceco-mobile-refonte/issues/114))
+- Les groupes du panneau « Mes couches » se déplacent par glisser-déposer, comme les couches dans un groupe : on peut par exemple dessiner « Mes flux » au-dessus du guichet. « Signalements » reste toujours en haut. L'ordre est gardé pour chaque groupe et chaque utilisateur, et inclus dans l'export des préférences (ticket [#112](https://github.com/IGNF/espaceco-mobile-refonte/issues/112))
 
 ### Changed
 - Quand plusieurs objets d'un guichet sont superposés, le retour à la liste des objets remet la carte comme au moment où on l'a touchée, pour revoir tous les objets (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
@@ -30,6 +28,8 @@ et le projet suit [Semantic Versioning](http://semver.org/).
 - La carte se cale maintenant sur chaque objet de guichet choisi, en zoomant en avant comme en arrière : elle ne faisait que dézoomer, et restait trop loin d'un petit objet choisi après un grand (ticket [#113](https://github.com/IGNF/espaceco-mobile-refonte/issues/113))
 - Les signalements envoyés depuis l'application ne sont plus indiqués comme « Saisie sur le site web » : l'application les déclare maintenant comme saisis depuis un smartphone (ticket [#117](https://github.com/IGNF/espaceco-mobile-refonte/issues/117))
 - Un signalement lié à un objet surfacique d'un guichet n'est plus refusé : l'API le refusait avec l'erreur « [sketch error] type and geometry are incompatible » quand la géométrie de l'objet était multiple (MultiPolygon), comme pour la plupart des objets de la BDUni. Corrigé dans mobile-core 1.0.9, qui corrige aussi le type envoyé pour les lignes multiples (ticket [#116](https://github.com/IGNF/espaceco-mobile-refonte/issues/116))
+- L'ordre des couches du bloc « Fonds de carte » est gardé et respecté sur la carte : les fonds IGN et ceux du guichet se superposent dans l'ordre choisi. Seuls les fonds du guichet changeaient d'ordre, toujours dessinés au-dessus des fonds IGN, et l'ordre des fonds IGN revenait à celui par défaut
+- Un fond IGN aussi proposé par le guichet n'est plus dessiné deux fois sur la carte : comme dans le panneau, seul le fond IGN est affiché
 
 ## [0.0.27] - 2026-11-27
 
