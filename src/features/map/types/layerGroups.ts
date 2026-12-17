@@ -46,7 +46,13 @@ export interface LayerGroupDetails {
   items: LayerGroupItem[];
 }
 
+/**
+ * Display of the background layers of the "Fonds de carte" group: the IGN ones, by layer name,
+ * and the ones chosen by the group, by layer key.
+ */
 export interface LayerDisplayState {
   visibility: Record<string, boolean>;
   opacity: Record<string, number>;
+  // Keys of the background layers, the first one at the bottom of the map. Empty: IGN layers first.
+  order: string[];
 }

@@ -49,13 +49,6 @@
 	gap: 0.75rem;
 }
 
-.groupItem {
-	margin: 0;
-	display: flex;
-	align-items: stretch;
-	gap: 0.5rem;
-}
-
 .groupVisibilityButton {
 	display: inline-flex;
 	align-items: center;

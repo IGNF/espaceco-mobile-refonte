@@ -25,6 +25,7 @@ export interface LayersPanelFlowProps {
   geoportailLayers: CommunityLayer[];
   vectorLayers: CommunityLayer[];
   groupVisibility: LayerGroupVisibility;
+  groupOrder: LayerGroupId[];
   geoportailLayerState: LayerDisplayState;
   signalementLayerState: SignalementLayerState;
   pendingChangesCountByLayerKey?: Record<string, number>;
@@ -36,6 +37,7 @@ export interface LayersPanelFlowProps {
   onSetLayerOpacity?: (layerKey: string, opacity: number) => void;
   onSetLayerStyle?: (layerKey: string, styleId: string) => void;
   onSetGroupVisibility?: (groupId: LayerGroupId, visible: boolean) => void;
+  onSetGroupOrder?: (orderedGroupIds: LayerGroupId[]) => void;
   onSetGroupLayerOrder?: (groupId: LayerGroupId, orderedLayerKeys: string[]) => void;
   onLoadRemoteWmsLayers?: (url: string) => Promise<RemoteWmsLayer[]>;
   onAddUserWmsLayer?: (layer: RemoteWmsLayer) => void;
@@ -56,6 +58,7 @@ export function LayersPanelFlow({
   geoportailLayers,
   vectorLayers,
   groupVisibility,
+  groupOrder,
   geoportailLayerState,
   signalementLayerState,
   pendingChangesCountByLayerKey,
@@ -67,6 +70,7 @@ export function LayersPanelFlow({
   onSetLayerOpacity,
   onSetLayerStyle,
   onSetGroupVisibility,
+  onSetGroupOrder,
   onSetGroupLayerOrder,
   onLoadRemoteWmsLayers,
   onAddUserWmsLayer,
@@ -83,6 +87,7 @@ export function LayersPanelFlow({
     geoportailLayers,
     vectorLayers,
     groupVisibility,
+    groupOrder,
     geoportailLayerState,
     signalementLayerState,
     pendingChangesCountByLayerKey,
@@ -197,6 +202,7 @@ export function LayersPanelFlow({
         draftReportsCount={draftReportsCount}
         onOpenGroup={handleOpenLayerGroup}
         onToggleGroupVisibility={handleToggleGroupVisibility}
+        onSetGroupOrder={onSetGroupOrder}
         onShowMesCartesInfo={() => setIsMesCartesInfoOpen(true)}
         onOpenMesCartesWmsDialog={() => setIsUserWmsDialogOpen(true)}
         onSendGroupDirectContributions={handleSendGroupDirectContributions}

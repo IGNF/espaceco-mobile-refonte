@@ -64,11 +64,11 @@ export function orderItemsByStringKey<T>(
   return orderedItems;
 }
 
-export function moveStringKey(
-  orderedKeys: string[],
-  keyToMove: string,
+export function moveStringKey<Key extends string>(
+  orderedKeys: Key[],
+  keyToMove: Key,
   targetIndex: number
-): string[] {
+): Key[] {
   const sourceIndex = orderedKeys.indexOf(keyToMove);
 
   if (sourceIndex < 0 || sourceIndex === targetIndex) {

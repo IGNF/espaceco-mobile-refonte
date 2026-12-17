@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { API_URL, mockServers, openHome, signIn } from './support/app';
 import { COMMUNITY_ID, testUser } from './support/testData';
@@ -74,7 +74,8 @@ const bikeLanesGeoservice = {
 
 interface StoredLayersConfiguration {
   groupVisibility: Record<string, boolean>;
-  geoportailLayerState: { visibility: Record<string, boolean>; opacity: Record<string, number> };
+  groupOrder: string[];
+  geoportailLayerState: { visibility: Record<string, boolean>; opacity: Record<string, number>; order: string[] };
   userWmsLayers: { title: string; layerName: string }[];
 }
 
@@ -99,6 +100,71 @@ function layer(page: Page, layerTitle: string) {
   return page.getByRole('listitem').filter({ has: page.getByText(layerTitle, { exact: true }) });
 }
 
+/**
+ * The groups of the layers panel, in the order of the panel: the first one is on top of the map.
+ */
+function layerGroups(page: Page) {
+  return page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /déplacer le groupe/ }) });
+}
+
+/**
+ * The layers of the page of a group, in the order of the page: the first one is on top of the map.
+ */
+function groupLayers(page: Page) {
+  return page.getByRole('main').filter({ hasText: 'Couches du groupe' }).getByRole('listitem');
+}
+
+/**
+ * Holds a drag handle and drops it on the handle of the target row, so the dragged row covers the target row.
+ */
+async function dragHandle(page: Page, handle: Locator, targetHandle: Locator): Promise<void> {
+  // hover() waits for the panel to stop sliding up: the positions read after it are the final ones.
+  await handle.hover();
+  const targetBox = (await targetHandle.boundingBox())!;
+
+  await page.mouse.down();
+  await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, { steps: 10 });
+  await page.mouse.up();
+}
+
+/**
+ * Holds the handle of a group of the layers panel and drops the group on another one.
+ */
+async function dragLayerGroup(page: Page, groupTitle: string, targetGroupTitle: string): Promise<void> {
+  await dragHandle(
+    page,
+    layerGroup(page, groupTitle).getByRole('button', { name: /déplacer le groupe/ }),
+    layerGroup(page, targetGroupTitle).getByRole('button', { name: /déplacer le groupe/ })
+  );
+}
+
+/**
+ * Holds the handle of a layer in the page of a group and drops the layer on another one.
+ */
+async function dragLayer(page: Page, layerTitle: string, targetLayerTitle: string): Promise<void> {
+  await dragHandle(
+    page,
+    layer(page, layerTitle).getByRole('button', { name: /réordonner la couche/ }),
+    layer(page, targetLayerTitle).getByRole('button', { name: /réordonner la couche/ })
+  );
+}
+
+/**
+ * Opens the map of a group that offers its own background layer, "Plan IGN J+1".
+ */
+async function openHomeWithGroupBackgroundLayer(page: Page): Promise<void> {
+  await mockServers(page);
+  // mockServers already answers the layers of the group: the route set after it takes precedence.
+  await page.route(`${API_URL}/communities/${COMMUNITY_ID}/layers?*`, async (route) => {
+    await route.fulfill({ json: [groupBackgroundLayer] });
+  });
+  await page.route(`${API_URL}/geoservices/${groupBackgroundGeoservice.id}`, async (route) => {
+    await route.fulfill({ json: groupBackgroundGeoservice });
+  });
+  await signIn(page);
+  await page.goto('/home');
+}
+
 async function openBackgroundLayers(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Couches' }).click();
   await page.getByRole('button', { name: 'Fonds de Carte', exact: true }).click();
@@ -121,6 +187,38 @@ test('lists the layer groups of the active group', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Guichet Guichet de recette/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Mes flux/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Fonds de Carte/ })).toBeVisible();
+});
+
+test('puts "Mes flux" above the guichet, and keeps this order after the app is reopened', async ({ page }) => {
+  await openHome(page);
+  await page.getByRole('button', { name: 'Couches' }).click();
+
+  await dragLayerGroup(page, 'Mes flux', 'Guichet Guichet de recette');
+
+  await expect(layerGroups(page)).toHaveText([/^Signalements/, /^Mes flux/, /^Guichet/, /^Fonds de Carte/]);
+  await expect.poll(async () => (await readLayersConfiguration(page)).groupOrder).toEqual([
+    'signalements',
+    'mesCartes',
+    'guichet',
+    'geoservices',
+  ]);
+
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Couches' }).click();
+  await expect(layerGroups(page)).toHaveText([/^Signalements/, /^Mes flux/, /^Guichet/, /^Fonds de Carte/]);
+});
+
+test('keeps "Signalements" on top of the other groups', async ({ page }) => {
+  await openHome(page);
+  await page.getByRole('button', { name: 'Couches' }).click();
+
+  await expect(layerGroup(page, 'Signalements').getByRole('button', { name: /déplacer le groupe/ })).toBeDisabled();
+
+  await dragLayerGroup(page, 'Fonds de Carte', 'Signalements');
+
+  // The background layers go up to the guichet, and stop under "Signalements".
+  await expect(layerGroups(page)).toHaveText([/^Signalements/, /^Fonds de Carte/, /^Guichet/, /^Mes flux/]);
 });
 
 test('closes the layers panel', async ({ page }) => {
@@ -149,22 +247,13 @@ test('hides every background layer with the eye of the "Fonds de Carte" group', 
 });
 
 test('lists the background layers of the group with the IGN ones', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {
-  await mockServers(page);
-  // mockServers already answers the layers of the group: the route set after it takes precedence.
-  await page.route(`${API_URL}/communities/${COMMUNITY_ID}/layers?*`, async (route) => {
-    await route.fulfill({ json: [groupBackgroundLayer] });
-  });
-  await page.route(`${API_URL}/geoservices/${groupBackgroundGeoservice.id}`, async (route) => {
-    await route.fulfill({ json: groupBackgroundGeoservice });
-  });
   const groupLayerTiles = page.waitForRequest(/layer=GEOGRAPHICALGRIDSYSTEMS\.MAPS\.BDUNI\.J1/);
-  await signIn(page);
-  await page.goto('/home');
+  await openHomeWithGroupBackgroundLayer(page);
 
   await openBackgroundLayers(page);
 
   // The layer on top of the map comes first.
-  await expect(page.getByRole('main').filter({ hasText: 'Couches du groupe' }).getByRole('listitem')).toHaveText([
+  await expect(groupLayers(page)).toHaveText([
     'Plan IGN J+1',
     'Cartes IGN',
     'Photographies aériennes',
@@ -172,6 +261,28 @@ test('lists the background layers of the group with the IGN ones', testBookCase(
   ]);
   await expect(layer(page, 'Plan IGN J+1').getByRole('button', { name: 'Masquer la couche' })).toBeVisible();
   await groupLayerTiles;
+});
+
+test('keeps the order of the background layers, the IGN ones mixed with the one of the group', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {
+  await openHomeWithGroupBackgroundLayer(page);
+  await openBackgroundLayers(page);
+
+  // "Plan IGN J+1" goes under "Cartes IGN": a layer of the group between two IGN layers.
+  await dragLayer(page, 'Plan IGN J+1', 'Cartes IGN');
+  await page.getByRole('button', { name: 'Back' }).click();
+
+  // The order is saved from the bottom of the map to the top.
+  await expect.poll(async () => (await readLayersConfiguration(page)).geoportailLayerState.order).toEqual([
+    PLAN_IGN,
+    AERIAL_PHOTOS,
+    expect.stringContaining('GEOGRAPHICALGRIDSYSTEMS.MAPS.BDUNI.J1'),
+    IGN_MAPS,
+  ]);
+
+  await page.reload();
+
+  await openBackgroundLayers(page);
+  await expect(groupLayers(page)).toHaveText(['Cartes IGN', 'Plan IGN J+1', 'Photographies aériennes', 'Plan IGN']);
 });
 
 test('keeps the opacity chosen for a background layer', testBookCase('4.1b Gérer le bloc "Fonds de carte"'), async ({ page }) => {

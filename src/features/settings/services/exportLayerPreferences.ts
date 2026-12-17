@@ -1,4 +1,4 @@
-import type { LayerDisplayState, LayerGroupVisibility } from '@/features/map/types/layerGroups';
+import type { LayerDisplayState, LayerGroupId, LayerGroupVisibility } from '@/features/map/types/layerGroups';
 import type { SignalementLayerState } from '@/features/map/constants/signalementLayers.constants';
 import type { FastReportGpsSettings } from '@/features/report/types/fastReportGps';
 import type { TraceRecordingSettings } from '@/features/report/constants/reportTrace.constants';
@@ -24,6 +24,7 @@ interface LayerPreferencesExport {
     layerOrder: string[];
     layersByKey: Record<string, { visible?: boolean; opacity?: number }>;
     groupVisibility: LayerGroupVisibility;
+    groupOrder: LayerGroupId[];
     geoportailLayerState: LayerDisplayState;
     signalementLayerState: SignalementLayerState;
   }>;
@@ -36,7 +37,7 @@ interface LayerPreferencesExport {
 }
 
 /**
- * Exports layer order, opacity and visibility, offline zones, and GNSS settings.
+ * Exports layer and group order, opacity and visibility, offline zones, and GNSS settings.
  */
 export async function exportLayerPreferences(userId: number, dateStamp = exportDateStamp()): Promise<ExportFilePart> {
   const exportedAt = new Date();
@@ -56,6 +57,7 @@ export async function exportLayerPreferences(userId: number, dateStamp = exportD
       layerOrder: configuration.layerOrder,
       layersByKey: toExportedLayerStates(configuration.layersByKey),
       groupVisibility: configuration.groupVisibility,
+      groupOrder: configuration.groupOrder,
       geoportailLayerState: configuration.geoportailLayerState,
       signalementLayerState: configuration.signalementLayerState,
     })),

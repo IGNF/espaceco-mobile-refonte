@@ -52,6 +52,7 @@ import { DEFAULT_SIGNALEMENT_LAYER_OPACITY } from '@/features/map/constants/sign
 import {
   DEFAULT_GEOPORTAIL_LAYER_OPACITY,
   DEFAULT_GEOPORTAIL_LAYER_VISIBILITY,
+  DEFAULT_LAYER_GROUP_ORDER,
   DEFAULT_LAYER_GROUP_VISIBILITY,
   isDefaultGeoportailLayerName,
 } from '@/shared/constants/map';
@@ -73,6 +74,7 @@ function getDefaultGeoportailLayerState(): LayerDisplayState {
   return {
     visibility: { ...DEFAULT_GEOPORTAIL_LAYER_VISIBILITY },
     opacity: { ...DEFAULT_GEOPORTAIL_LAYER_OPACITY },
+    order: [],
   };
 }
 
@@ -203,6 +205,9 @@ export function useLayers(
     useState<LayerDisplayState>(() => getDefaultGeoportailLayerState());
   const [groupVisibility, setGroupVisibility] =
     useState<LayerGroupVisibility>(() => getDefaultLayerGroupVisibility());
+  // Order of the groups of the "Mes couches" panel, the first one on top of the map.
+  const [groupOrder, setLayerGroupOrder] =
+    useState<LayerGroupId[]>(DEFAULT_LAYER_GROUP_ORDER);
   const [lockedByLayerKey, setLockedByLayerKey] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -214,6 +219,7 @@ export function useLayers(
     setSignalementLayerState(getDefaultSignalementLayerState());
     setGeoportailLayerState(getDefaultGeoportailLayerState());
     setGroupVisibility(getDefaultLayerGroupVisibility());
+    setLayerGroupOrder(DEFAULT_LAYER_GROUP_ORDER);
     setLockedByLayerKey({});
   }, []);
 
@@ -338,6 +344,15 @@ export function useLayers(
       return;
     }
 
+    // The IGN background layers are not community layers: the order of the whole group is kept apart.
+    if (groupId === 'geoservices') {
+      setGeoportailLayerState((previous) => ({
+        ...previous,
+        order: orderedLayerKeys,
+      }));
+      return;
+    }
+
     setLayers((previousLayers) =>
       reorderLayersWithinSubset(previousLayers, orderedLayerKeys)
     );
@@ -380,6 +395,7 @@ export function useLayers(
       savedConfiguration?.signalementLayerState ?? getDefaultSignalementLayerState();
     const nextGroupVisibility =
       savedConfiguration?.groupVisibility ?? getDefaultLayerGroupVisibility();
+    const nextGroupOrder = savedConfiguration?.groupOrder ?? DEFAULT_LAYER_GROUP_ORDER;
 
     setLayers(applyDefaultGeoportailLayerState(
       nextLayers,
@@ -390,6 +406,7 @@ export function useLayers(
     setGeoportailLayerState(nextGeoportailLayerState);
     setSignalementLayerState(nextSignalementLayerState);
     setGroupVisibility(nextGroupVisibility);
+    setLayerGroupOrder(nextGroupOrder);
     setHydratedCommunityId(communityId);
     setHydratedUserId(userId);
     setHydratedMode(hydratedFromMode);
@@ -508,6 +525,7 @@ export function useLayers(
       layers,
       lockedByLayerKey,
       groupVisibility,
+      groupOrder,
       geoportailLayerState,
       signalementLayerState,
       userWmsLayers,
@@ -521,6 +539,7 @@ export function useLayers(
     lockedByLayerKey,
     mode,
     groupVisibility,
+    groupOrder,
     geoportailLayerState,
     signalementLayerState,
     userWmsLayers,
@@ -595,6 +614,7 @@ export function useLayers(
     mesCartesLayers,
     lockedByLayerKey,
     groupVisibility,
+    groupOrder,
     geoportailLayerState,
     signalementLayerState,
     isLoading,
@@ -605,6 +625,7 @@ export function useLayers(
     setLayerStyle,
     setGroupLayerOrder,
     setLayerGroupVisibility,
+    setLayerGroupOrder,
     setLayerDirectContributionLock,
     loadRemoteWmsLayers,
     addUserWmsLayer,

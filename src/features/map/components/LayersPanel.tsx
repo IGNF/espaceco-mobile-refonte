@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import { DragDropProvider } from '@dnd-kit/react';
 import { SlideUpPage } from '@/shared/ui/SlideUpPage';
 import type { LayerGroupId, LayerGroupSummary } from '@/features/map/types/layerGroups';
+import { LayersPanelSortableGroupItem } from '@/features/map/components/LayersPanelSortableGroupItem';
+import { moveStringKey } from '@/features/map/utils/order';
 import { Badge } from '@/shared/ui/Badge';
 import { Loading } from '@/shared/ui/Loading/Loading';
 import styles from './LayersPanel.module.css';
@@ -21,6 +24,8 @@ export interface LayersPanelProps {
   draftReportsCount: number;
   onOpenGroup: (groupId: LayerGroupId) => void;
   onToggleGroupVisibility: (groupId: LayerGroupId) => void;
+  // Receives the new order of the groups, the first one on top of the map.
+  onSetGroupOrder?: (orderedGroupIds: LayerGroupId[]) => void;
   onShowMesCartesInfo?: () => void;
   onOpenMesCartesWmsDialog?: () => void;
   onSendGroupDirectContributions?: (groupId: LayerGroupId) => void;
@@ -34,6 +39,7 @@ export function LayersPanel({
   draftReportsCount,
   onOpenGroup,
   onToggleGroupVisibility,
+  onSetGroupOrder,
   onShowMesCartesInfo,
   onOpenMesCartesWmsDialog,
   onSendGroupDirectContributions,
@@ -42,6 +48,23 @@ export function LayersPanel({
   const sendDirectContributionsLabel = t('layers.groups.sendDirectContributions');
   const mesCartesInfoLabel = t('layers.groups.mesCartesInfo');
   const mesCartesDownloadLabel = t('layers.groups.mesCartesDownload');
+  const reorderGroupLabel = t('layers.groups.reorderGroup');
+
+  // Moves the dragged group to the place of the group under the finger.
+  const reorderGroups = (
+    sourceId: string | number | null | undefined,
+    targetId: string | number | null | undefined
+  ) => {
+    const groupIds = groups.map((group) => group.id);
+    const sourceIndex = groupIds.findIndex((groupId) => groupId === sourceId);
+    const targetIndex = groupIds.findIndex((groupId) => groupId === targetId);
+
+    if (!onSetGroupOrder || sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) {
+      return;
+    }
+
+    onSetGroupOrder(moveStringKey(groupIds, groupIds[sourceIndex], targetIndex));
+  };
 
   return (
     <SlideUpPage
@@ -56,98 +79,118 @@ export function LayersPanel({
           ) : groups.length === 0 ? (
             <p className={styles.empty}>{t('layers.empty')}</p>
           ) : (
-            <ul className={styles.groupList}>
-              {groups.map((group) => {
-                const isSubmittingDirectContribution =
-                  group.directContribution?.isSubmitting === true;
+            <DragDropProvider
+              onDragOver={(event) =>
+                reorderGroups(event.operation.source?.id, event.operation.target?.id)
+              }
+              onDragEnd={(event) =>
+                reorderGroups(event.operation.source?.id, event.operation.target?.id)
+              }
+            >
+              <ul className={styles.groupList}>
+                {groups.map((group, index) => {
+                  const isSubmittingDirectContribution =
+                    group.directContribution?.isSubmitting === true;
+                  // "Signalements" stays on top of the map: its group cannot move.
+                  const canReorder =
+                    group.id !== 'signalements' &&
+                    onSetGroupOrder !== undefined &&
+                    !isSubmittingDirectContribution;
 
-                return (
-                  <li key={group.id} className={styles.groupItem}>
-                    <button
-                      type='button'
-                      className={styles.groupVisibilityButton}
-                      onClick={() => onToggleGroupVisibility(group.id)}
-                      disabled={!group.canToggle || isSubmittingDirectContribution}
-                      aria-label={
-                        group.visible
-                          ? t('layers.groups.hideGroup')
-                          : t('layers.groups.showGroup')
-                      }
+                  return (
+                    <LayersPanelSortableGroupItem
+                      key={group.id}
+                      groupId={group.id}
+                      index={index}
+                      canReorder={canReorder}
+                      reorderGroupLabel={`${reorderGroupLabel}: ${group.title}`}
                     >
-                      {group.visible ? (
-                        <IconEye className={styles.groupVisibilityIcon} />
-                      ) : (
-                        <IconEyeOff className={styles.groupVisibilityIcon} />
-                      )}
-                    </button>
-                    <button
-                      type='button'
-                      className={styles.groupButton}
-                      onClick={() => onOpenGroup(group.id)}
-                      disabled={isSubmittingDirectContribution}
-                      aria-label={group.title}
-                    >
-                      <span className={styles.groupTitle}>
-                        <span className={styles.groupTitleText}>{group.title}</span>
-                        {group.id === 'signalements' && draftReportsCount > 0 && (
-                          <Badge>{draftReportsCount}</Badge>
-                        )}
-                      </span>
-                      <span className={styles.groupMeta}>
-                        <span className={styles.groupCount}>{group.count}</span>
-                        <IconArrowRight className={styles.groupArrowIcon} />
-                      </span>
-                    </button>
-                    {group.id === 'mesCartes' && (
-                      <>
-                        <button
-                          type='button'
-                          className={styles.groupActionButton}
-                          onClick={onShowMesCartesInfo}
-                          disabled={!onShowMesCartesInfo || isSubmittingDirectContribution}
-                          aria-label={mesCartesInfoLabel}
-                        >
-                          <IconInfo className={styles.groupActionIcon} />
-                        </button>
-                        <button
-                          type='button'
-                          className={styles.groupActionButton}
-                          onClick={onOpenMesCartesWmsDialog}
-                          disabled={!onOpenMesCartesWmsDialog || isSubmittingDirectContribution}
-                          aria-label={mesCartesDownloadLabel}
-                        >
-                          <IconDownload className={styles.groupActionIcon} />
-                        </button>
-                      </>
-                    )}
-                    {group.directContribution && (
                       <button
                         type='button'
-                        className={styles.groupActionButton}
-                        onClick={() => onSendGroupDirectContributions?.(group.id)}
-                        disabled={
-                          !onSendGroupDirectContributions ||
-                          group.directContribution.pendingChangesCount < 1 ||
-                          isSubmittingDirectContribution
+                        className={styles.groupVisibilityButton}
+                        onClick={() => onToggleGroupVisibility(group.id)}
+                        disabled={!group.canToggle || isSubmittingDirectContribution}
+                        aria-label={
+                          group.visible
+                            ? t('layers.groups.hideGroup')
+                            : t('layers.groups.showGroup')
                         }
-                        aria-label={`${sendDirectContributionsLabel} ${group.title}`}
                       >
-                        {isSubmittingDirectContribution ? (
-                          <Loading size='small' className={styles.groupActionLoading} />
+                        {group.visible ? (
+                          <IconEye className={styles.groupVisibilityIcon} />
                         ) : (
-                          <IconSend className={styles.groupActionIcon} />
-                        )}
-                        {group.directContribution.pendingChangesCount > 0 && (
-                          <span className={styles.groupActionBadge}>
-                            {group.directContribution.pendingChangesCount}
-                          </span>
+                          <IconEyeOff className={styles.groupVisibilityIcon} />
                         )}
                       </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                      <button
+                        type='button'
+                        className={styles.groupButton}
+                        onClick={() => onOpenGroup(group.id)}
+                        disabled={isSubmittingDirectContribution}
+                        aria-label={group.title}
+                      >
+                        <span className={styles.groupTitle}>
+                          <span className={styles.groupTitleText}>{group.title}</span>
+                          {group.id === 'signalements' && draftReportsCount > 0 && (
+                            <Badge>{draftReportsCount}</Badge>
+                          )}
+                        </span>
+                        <span className={styles.groupMeta}>
+                          <span className={styles.groupCount}>{group.count}</span>
+                          <IconArrowRight className={styles.groupArrowIcon} />
+                        </span>
+                      </button>
+                      {group.id === 'mesCartes' && (
+                        <>
+                          <button
+                            type='button'
+                            className={styles.groupActionButton}
+                            onClick={onShowMesCartesInfo}
+                            disabled={!onShowMesCartesInfo || isSubmittingDirectContribution}
+                            aria-label={mesCartesInfoLabel}
+                          >
+                            <IconInfo className={styles.groupActionIcon} />
+                          </button>
+                          <button
+                            type='button'
+                            className={styles.groupActionButton}
+                            onClick={onOpenMesCartesWmsDialog}
+                            disabled={!onOpenMesCartesWmsDialog || isSubmittingDirectContribution}
+                            aria-label={mesCartesDownloadLabel}
+                          >
+                            <IconDownload className={styles.groupActionIcon} />
+                          </button>
+                        </>
+                      )}
+                      {group.directContribution && (
+                        <button
+                          type='button'
+                          className={styles.groupActionButton}
+                          onClick={() => onSendGroupDirectContributions?.(group.id)}
+                          disabled={
+                            !onSendGroupDirectContributions ||
+                            group.directContribution.pendingChangesCount < 1 ||
+                            isSubmittingDirectContribution
+                          }
+                          aria-label={`${sendDirectContributionsLabel} ${group.title}`}
+                        >
+                          {isSubmittingDirectContribution ? (
+                            <Loading size='small' className={styles.groupActionLoading} />
+                          ) : (
+                            <IconSend className={styles.groupActionIcon} />
+                          )}
+                          {group.directContribution.pendingChangesCount > 0 && (
+                            <span className={styles.groupActionBadge}>
+                              {group.directContribution.pendingChangesCount}
+                            </span>
+                          )}
+                        </button>
+                      )}
+                    </LayersPanelSortableGroupItem>
+                  );
+                })}
+              </ul>
+            </DragDropProvider>
           )}
         </div>
     </SlideUpPage>

@@ -190,6 +190,7 @@ export function HomePage() {
     mesCartesLayers,
     lockedByLayerKey,
     groupVisibility,
+    groupOrder,
     geoportailLayerState,
     signalementLayerState,
     isLoading: isLayersLoading,
@@ -198,6 +199,7 @@ export function HomePage() {
     setLayerStyle,
     setGroupLayerOrder,
     setLayerGroupVisibility,
+    setLayerGroupOrder,
     setLayerDirectContributionLock,
     loadRemoteWmsLayers,
     addUserWmsLayer,
@@ -260,6 +262,7 @@ export function HomePage() {
     mountableGeoportailLayers,
     geoportailLayerState,
     groupVisibility,
+    groupOrder,
     mountableMesCartesLayers,
     mountedVectorLayers,
     isMapReady,
@@ -1292,6 +1295,7 @@ export function HomePage() {
         geoportailLayers={geoportailLayers}
         vectorLayers={vectorLayers}
         groupVisibility={groupVisibility}
+        groupOrder={groupOrder}
         geoportailLayerState={geoportailLayerState}
         lockedByLayerKey={lockedByLayerKey}
         signalementLayerState={signalementLayerState}
@@ -1303,6 +1307,7 @@ export function HomePage() {
         onSetLayerOpacity={setLayerOpacity}
         onSetLayerStyle={setLayerStyle}
         onSetGroupVisibility={setLayerGroupVisibility}
+        onSetGroupOrder={setLayerGroupOrder}
         onSetGroupLayerOrder={setGroupLayerOrder}
         onLoadRemoteWmsLayers={loadRemoteWmsLayers}
         onAddUserWmsLayer={addUserWmsLayer}
