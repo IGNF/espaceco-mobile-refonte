@@ -10,16 +10,22 @@ import { CollabVectorLayer, type CommunityLayer } from '@ign/mobile-core';
 import type { OfflineCommunityCache, OfflineMode } from '@/domain/offline/models';
 import type {
   LayerDisplayState,
+  LayerGroupId,
   LayerGroupVisibility,
 } from '@/features/map/types/layerGroups';
 
 import { collabApiClient } from '@/infra/api/collabApiClient';
-import { findLayerGroupByName } from '@/infra/map/openlayers/layerGroups';
+import { applyLayerGroupOrder, findLayerGroupByName } from '@/infra/map/openlayers/layerGroups';
 import { getCommunityLayerKeyFromOlLayer } from '@/infra/map/openlayers/layerMetadata';
 import { createCommunityVectorLayer } from '@/infra/map/openlayers/vectorLayers';
-import { createCommunityGeoportailLayers, isCommunityGeoportailLayer } from '@/infra/map/openlayers/geoportailLayers';
+import {
+  isCommunityGeoportailLayer,
+  isDefaultGeoportailOlLayer,
+  syncGeoportailLayerGroup,
+} from '@/infra/map/openlayers/geoportailLayers';
 import { createCommunityWmsLayers, isCommunityWmsLayer } from '@/infra/map/openlayers/wmsLayers';
 
+import { isDefaultGeoportailLayerName } from '@/shared/constants/map';
 import { getCommunityLayerKey } from '@/shared/utils/layerKey';
 import { clampNumber } from '@/shared/utils/number';
 
@@ -113,7 +119,7 @@ function syncDefaultGeoportailLayerGroup(
   geoportailLayerState: LayerDisplayState,
   isGroupVisible: boolean
 ): void {
-  for (const layer of layerGroup.getLayers().getArray()) {
+  for (const layer of layerGroup.getLayers().getArray().filter(isDefaultGeoportailOlLayer)) {
     const layerName = layer.get('geoportailLayerName') as string;
     layer.setVisible(isGroupVisible && geoportailLayerState.visibility[layerName]);
     layer.setOpacity(clampNumber(geoportailLayerState.opacity[layerName], 0, 1));
@@ -188,14 +194,17 @@ function syncCommunityVectorLayerGroup(
 
 /**
  * Syncs enriched community layers to the map's layer groups:
- * - Geoportail WMTS layers go into the "groupe" group
+ * - Geoportail WMTS layers go into the "geoportailGroup" group, with the IGN background layers
+ * - WMS layers of "Mes flux" go into the "mesCartes" group
  * - Vector layers (WFS + table-based) go into the "guichet" group
+ * The groups are drawn in the order chosen in the "Mes couches" panel.
  */
 export function useCommunityMapLayers(
   mapRef: RefObject<Map | null>,
   geoportailLayers: CommunityLayer[],
   geoportailLayerState: LayerDisplayState,
   groupVisibility: LayerGroupVisibility,
+  groupOrder: LayerGroupId[],
   mesCartesLayers: CommunityLayer[],
   vectorLayers: CommunityLayer[],
   isMapReady: boolean,
@@ -241,41 +250,62 @@ export function useCommunityMapLayers(
     const map = mapRef.current;
     if (!map) return;
 
-    const groupe = findLayerGroupByName(map, 'groupe');
-    if (!groupe) return;
+    const geoportailGroup = findLayerGroupByName(map, 'geoportailGroup');
+    if (!geoportailGroup) return;
 
-    const visibleGeoportailLayers = geoportailLayers.map((layer) => ({
-      ...layer,
-      visible: groupVisibility.geoservices && (layer.visible ?? true),
-    }));
+    // The group may also list an IGN background layer: the "Fonds de carte" panel and the map show the IGN one only.
+    const groupBackgroundLayers = geoportailLayers
+      .filter((layer) =>
+        isCommunityGeoportailLayer(layer) && !isDefaultGeoportailLayerName(layer.geoservice!.layers)
+      )
+      .map((layer) => ({
+        ...layer,
+        visible: groupVisibility.geoservices && (layer.visible ?? true),
+      }));
+
+    syncGeoportailLayerGroup(geoportailGroup, groupBackgroundLayers, geoportailLayerState.order);
+  }, [
+    geoportailLayerState.order,
+    geoportailLayers,
+    groupVisibility.geoservices,
+    isMapReady,
+    mapRef,
+  ]);
+
+  useEffect(() => {
+    if (!isMapReady) return;
+
+    const map = mapRef.current;
+    if (!map) return;
+
+    const mesCartesGroup = findLayerGroupByName(map, 'mesCartes');
+    if (!mesCartesGroup) return;
+
     const visibleMesCartesLayers = mesCartesLayers.map((layer) => ({
       ...layer,
       visible: groupVisibility.mesCartes && (layer.visible ?? true),
     }));
-    const orderedLayers = [
-      ...visibleGeoportailLayers.filter(isCommunityGeoportailLayer),
-      ...visibleMesCartesLayers.filter(isCommunityWmsLayer),
-    ];
 
-    if (syncLayerGroupDisplayInPlace(groupe, orderedLayers)) {
+    if (syncLayerGroupDisplayInPlace(mesCartesGroup, visibleMesCartesLayers.filter(isCommunityWmsLayer))) {
       return;
     }
 
-    replaceLayerGroupContent(
-      groupe,
-      [
-        ...createCommunityGeoportailLayers(visibleGeoportailLayers),
-        ...createCommunityWmsLayers(visibleMesCartesLayers),
-      ]
-    );
+    replaceLayerGroupContent(mesCartesGroup, createCommunityWmsLayers(visibleMesCartesLayers));
   }, [
-    geoportailLayers,
-    groupVisibility.geoservices,
     groupVisibility.mesCartes,
     isMapReady,
     mapRef,
     mesCartesLayers,
   ]);
+
+  useEffect(() => {
+    if (!isMapReady) return;
+
+    const map = mapRef.current;
+    if (!map) return;
+
+    applyLayerGroupOrder(map, groupOrder);
+  }, [groupOrder, isMapReady, mapRef]);
 
   useEffect(() => {
     if (!isMapReady) return;

@@ -9,6 +9,7 @@ import { useCommunity } from '@/features/community/hooks/useCommunity';
 import type {
   LayerGroupDetails,
   LayerDisplayState,
+  LayerGroupId,
   LayerGroupItem,
   LayerGroupVisibility,
   LayerGroupSummary,
@@ -29,12 +30,14 @@ import {
 } from '@/shared/constants/map';
 import { isUserWmsCommunityLayer } from '@/features/map/services/userWmsLayers';
 import { filterMesCartesLayers } from '@/features/map/utils/layerCollections';
+import { orderItemsByStringKey } from '@/features/map/utils/order';
 
 interface UseLayerGroupsParams {
   layers: CommunityLayer[];
   geoportailLayers: CommunityLayer[];
   vectorLayers: CommunityLayer[];
   groupVisibility: LayerGroupVisibility;
+  groupOrder: LayerGroupId[];
   geoportailLayerState: LayerDisplayState;
   signalementLayerState: SignalementLayerState;
   pendingChangesCountByLayerKey?: Record<string, number>;
@@ -76,6 +79,7 @@ export function useLayerGroups({
   geoportailLayers,
   vectorLayers,
   groupVisibility,
+  groupOrder,
   geoportailLayerState,
   signalementLayerState,
   pendingChangesCountByLayerKey = {},
@@ -131,7 +135,7 @@ export function useLayerGroups({
       ? `${t('layers.groups.guichet')} ${activeCommunity.name}`
       : t('layers.groups.guichet');
 
-    return [
+    const groups: LayerGroupDetails[] = [
       {
         id: 'signalements',
         title: t('layers.groups.signalements'),
@@ -162,22 +166,29 @@ export function useLayerGroups({
       {
         id: 'geoservices',
         title: t('layers.groups.geoservices'),
-        items: [
-          ...defaultGeoportailItems,
-          ...mapLayersToGroupItemsWithDirectContribution(
-            extraGeoportailLayers,
-            defaultStyleLabel,
-            pendingChangesCountByLayerKey,
-            lockedByLayerKey,
-            submittingByLayerKey
-          ),
-        ],
+        items: orderItemsByStringKey(
+          [
+            ...defaultGeoportailItems,
+            ...mapLayersToGroupItemsWithDirectContribution(
+              extraGeoportailLayers,
+              defaultStyleLabel,
+              pendingChangesCountByLayerKey,
+              lockedByLayerKey,
+              submittingByLayerKey
+            ),
+          ],
+          (item) => item.id,
+          geoportailLayerState.order
+        ),
       },
     ];
+
+    return orderItemsByStringKey(groups, (group) => group.id, groupOrder);
   }, [
     activeCommunity,
     geoportailLayerState,
     geoportailLayers,
+    groupOrder,
     layers,
     lockedByLayerKey,
     pendingChangesCountByLayerKey,

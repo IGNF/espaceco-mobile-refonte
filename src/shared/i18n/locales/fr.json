@@ -577,7 +577,8 @@
       "mesCartesDownload": "Ajouter un flux WMS",
       "mesCartesDescription": "Vous trouverez ici les flux externes auxquels vous avez accès sur l'espace collaboratif.",
       "showGroup": "Afficher toutes les couches du groupe",
-      "hideGroup": "Masquer toutes les couches du groupe"
+      "hideGroup": "Masquer toutes les couches du groupe",
+      "reorderGroup": "Maintenir puis glisser pour déplacer le groupe"
     },
     "defaults": {
       "mesSignalements": "Mes signalements",

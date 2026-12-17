@@ -523,10 +523,8 @@ export function useMap(options: UseMapOptions = {}): UseMapReturn {
         layerCache,
         new LayerGroup({
           properties: {
-            title: 'Mes couches',
-            name: 'groupe',
-            displayInLayerSwitcher: false,
-            openInLayerSwitcher: true,
+            title: 'Mes flux',
+            name: 'mesCartes',
           },
         }),
         new LayerGroup({

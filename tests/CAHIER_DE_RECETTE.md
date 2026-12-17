@@ -48,7 +48,7 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 | Cas | Statut | Tests | Reste à faire / écarts |
 | --- | :-: | --- | --- |
 | 4.1a Affichage des couches | ✅ | `layers` | |
-| 4.1b Gérer le bloc « Fonds de carte » | 🟡 | `layers` : liste, opacité, œil du bloc masqué ou réaffiché automatiquement, choix gardés | Ordre des couches : voir bug 1. Les 3 fonds IGN sont toujours listés en plus de ceux du groupe |
+| 4.1b Gérer le bloc « Fonds de carte » | ✅ | `layers` : liste, opacité, ordre (un fond du groupe glissé entre deux fonds IGN), œil du bloc masqué ou réaffiché automatiquement, choix gardés ; le test unitaire `infra/geoportailLayers` pour la superposition sur la carte | Les 3 fonds IGN sont toujours listés en plus de ceux du groupe |
 | 4.2a Accès hors-ligne (interdit) | ➖ | | L'appli demande toujours un compte |
 | 4.2f Persistance des choix d'affichage | ✅ | `layers`, et le test unitaire `infra/geoportailLayers` pour la carte elle-même | Le bloc « Cartes hors-ligne » n'est plus dans le panneau |
 | 4.3a Affichage d'un WFS externe | ✋ | | Serveur externe avec identifiants |
@@ -120,13 +120,12 @@ Le cahier décrit encore l'ancienne application. Les tests suivent l'intention d
 
 Aucun test ne vérifie le comportement fautif : quand un bug sera corrigé, ajouter le test qui le couvre.
 
-Déjà corrigés, avec leurs tests : attributs de type texte absents du formulaire, titres et contraintes des thèmes liés à une table ignorés, envoi impossible sans thème, format des nombres vérifié seulement sur les attributs obligatoires, fonds de carte choisis perdus au redémarrage, liste « Signalements du groupe » pas mise à jour après une réponse.
+Déjà corrigés, avec leurs tests : attributs de type texte absents du formulaire, titres et contraintes des thèmes liés à une table ignorés, envoi impossible sans thème, format des nombres vérifié seulement sur les attributs obligatoires, fonds de carte choisis perdus au redémarrage, liste « Signalements du groupe » pas mise à jour après une réponse, ordre des fonds de carte pas gardé.
 
-1. **L'ordre des fonds de carte n'est pas gardé** (`src/features/map/hooks/useLayers.ts:329-344`) : seuls les fonds du groupe changent d'ordre, et ils restent dessinés au-dessus des fonds IGN.
-2. **Alerte de perte de réseau** (`src/app/providers/OfflineProvider.tsx`, vers la ligne 250) : elle s'affiche sans le délai de 3 secondes prévu, et propose d'activer le mode hors ligne même quand il est déjà actif.
-3. **« Activer le mode hors ligne » ne fait rien sans données hors ligne** (`OfflineProvider.tsx`, vers la ligne 1120) : l'erreur part dans la console et l'alerte reste ouverte. Relevé en lisant le code, pas vérifié dans l'appli.
-4. **Nom de groupe vide** : « dans le groupe "" » pour un utilisateur sans groupe (`src/features/report/pages/NewReportChoice/NewReportPage.tsx:60`).
-5. **Accessibilité** : plusieurs champs n'ont pas de libellé lié (réponse et nouveau statut d'un signalement, date des filtres, interrupteurs et liste des Paramètres), les boutons de suppression des filtres s'appellent « Remove », et les statuts des filtres ne disent pas s'ils sont sélectionnés. Les tests contournent ces manques ; les corriger rendrait les tests et l'appli plus simples à utiliser.
+1. **Alerte de perte de réseau** (`src/app/providers/OfflineProvider.tsx`, vers la ligne 250) : elle s'affiche sans le délai de 3 secondes prévu, et propose d'activer le mode hors ligne même quand il est déjà actif.
+2. **« Activer le mode hors ligne » ne fait rien sans données hors ligne** (`OfflineProvider.tsx`, vers la ligne 1120) : l'erreur part dans la console et l'alerte reste ouverte. Relevé en lisant le code, pas vérifié dans l'appli.
+3. **Nom de groupe vide** : « dans le groupe "" » pour un utilisateur sans groupe (`src/features/report/pages/NewReportChoice/NewReportPage.tsx:60`).
+4. **Accessibilité** : plusieurs champs n'ont pas de libellé lié (réponse et nouveau statut d'un signalement, date des filtres, interrupteurs et liste des Paramètres), les boutons de suppression des filtres s'appellent « Remove », et les statuts des filtres ne disent pas s'ils sont sélectionnés. Les tests contournent ces manques ; les corriger rendrait les tests et l'appli plus simples à utiliser.
 
 ## Questions pour la MOA
 

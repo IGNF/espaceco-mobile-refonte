@@ -1,4 +1,4 @@
-import type { LayerGroupVisibility } from "@/features/map/types/layerGroups";
+import type { LayerGroupId, LayerGroupVisibility } from "@/features/map/types/layerGroups";
 
 export const GEOLOCATION_DOUBLE_TAP_DELAY_MS = 300;
 export const GEOLOCATION_TRACKING_RECENTER_INTERVAL_MS = 1000;
@@ -102,6 +102,17 @@ export const DEFAULT_LAYER_GROUP_VISIBILITY: LayerGroupVisibility = {
   mesCartes: true,
   geoservices: true,
 };
+
+/**
+ * Order of the groups of the "Mes couches" panel, the first one on top of the map.
+ * "Signalements" always stays first.
+ */
+export const DEFAULT_LAYER_GROUP_ORDER: LayerGroupId[] = [
+  'signalements',
+  'guichet',
+  'mesCartes',
+  'geoservices',
+];
 
 export function isDefaultGeoportailLayerName(layerName: string): boolean {
 	return DEFAULT_GEOPORTAIL_LAYERS.some(

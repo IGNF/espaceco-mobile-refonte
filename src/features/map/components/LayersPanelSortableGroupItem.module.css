@@ -1,0 +1,53 @@
+.groupItem {
+	margin: 0;
+	display: flex;
+	align-items: stretch;
+	gap: 0.5rem;
+	border-radius: 10px;
+	transition: box-shadow 0.15s ease-out;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.groupItemDragging {
+	z-index: 1;
+	background: white;
+	box-shadow: 0 10px 20px rgba(0, 0, 0, 0.14);
+}
+
+.groupDragHandle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	padding: 0;
+	border: 1px solid var(--color-light-tint);
+	border-radius: 10px;
+	background: white;
+	cursor: grab;
+	flex-shrink: 0;
+	touch-action: none;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.groupDragHandle:active {
+	cursor: grabbing;
+}
+
+.groupDragHandle:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.groupDragHandleIcon {
+	width: 16px;
+	height: 16px;
+	color: var(--color-medium);
+}
+
+.groupDragHandleIcon path {
+	fill: currentColor;
+}

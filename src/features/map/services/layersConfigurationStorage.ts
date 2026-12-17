@@ -10,12 +10,13 @@ import {
   DEFAULT_LAYER_GROUP_VISIBILITY,
 } from '@/shared/constants/map';
 import type { LayerDisplayState } from '@/features/map/types/layerGroups';
-import type { LayerGroupVisibility } from '@/features/map/types/layerGroups';
+import type { LayerGroupId, LayerGroupVisibility } from '@/features/map/types/layerGroups';
 import {
   hasLayerStyleChoices,
   getSelectedLayerStyleId,
 } from '@/features/map/utils/layerStyles';
 import type { UserWmsLayer } from '@/features/map/types/userWmsLayers';
+import { normalizeLayerGroupOrder } from '@/features/map/utils/layerGroupOrder';
 
 import type {
   SignalementLayerKey,
@@ -43,6 +44,7 @@ export interface LayersConfiguration {
   layerOrder: string[];
   userWmsLayers: UserWmsLayer[];
   groupVisibility: LayerGroupVisibility;
+  groupOrder: LayerGroupId[];
   geoportailLayerState: LayerDisplayState;
   signalementLayerState: SignalementLayerState;
 }
@@ -53,6 +55,7 @@ export interface SaveLayersConfigurationParams {
   layers: CommunityLayer[];
   lockedByLayerKey: Record<string, boolean>;
   groupVisibility: LayerGroupVisibility;
+  groupOrder: LayerGroupId[];
   geoportailLayerState: LayerDisplayState;
   signalementLayerState: SignalementLayerState;
   userWmsLayers: UserWmsLayer[];
@@ -190,6 +193,7 @@ function toGeoportailLayerState(value: unknown): LayerDisplayState {
       ...DEFAULT_GEOPORTAIL_LAYER_OPACITY,
       ...toOpacityRecord(source?.opacity),
     },
+    order: toLayerOrder(source?.order),
   };
 }
 
@@ -339,6 +343,7 @@ export async function loadLayersConfiguration(
       layerOrder: toLayerOrder(payload.layerOrder),
       userWmsLayers: toUserWmsLayers(payload.userWmsLayers),
       groupVisibility: toLayerGroupVisibility(payload.groupVisibility),
+      groupOrder: normalizeLayerGroupOrder(payload.groupOrder),
       geoportailLayerState: toGeoportailLayerState(payload.geoportailLayerState),
       signalementLayerState,
     };
@@ -359,6 +364,7 @@ export async function replaceExportedLayersConfigurations(
     layerOrder: unknown;
     layersByKey: unknown;
     groupVisibility: unknown;
+    groupOrder: unknown;
     geoportailLayerState: unknown;
     signalementLayerState: unknown;
   }>
@@ -380,6 +386,7 @@ export async function replaceExportedLayersConfigurations(
       layerOrder: toLayerOrder(imported.layerOrder),
       userWmsLayers: existing?.userWmsLayers ?? [],
       groupVisibility: toLayerGroupVisibility(imported.groupVisibility),
+      groupOrder: normalizeLayerGroupOrder(imported.groupOrder),
       geoportailLayerState: toGeoportailLayerState(imported.geoportailLayerState),
       signalementLayerState: toSignalementLayerState(imported.signalementLayerState),
     };
@@ -403,6 +410,7 @@ export async function saveLayersConfiguration({
   layers,
   lockedByLayerKey,
   groupVisibility,
+  groupOrder,
   geoportailLayerState,
   signalementLayerState,
   userWmsLayers,
@@ -428,6 +436,7 @@ export async function saveLayersConfiguration({
     layerOrder,
     userWmsLayers,
     groupVisibility,
+    groupOrder,
     geoportailLayerState,
     signalementLayerState: {
       ...signalementLayerState,

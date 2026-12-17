@@ -1,3 +1,4 @@
+import type BaseLayer from 'ol/layer/Base';
 import LayerGroup from 'ol/layer/Group';
 import ol_layer_Geoportail from 'ol-ext/layer/Geoportail';
 import {
@@ -7,7 +8,12 @@ import {
   OFFLINE_GEOPORTAIL_LAYERS,
 } from '@/shared/constants/map';
 import type { CommunityLayer } from '@ign/mobile-core';
-import { applyCommunityLayerMetadata } from '@/infra/map/openlayers/layerMetadata';
+import {
+  applyCommunityLayerMetadata,
+  getCommunityLayerKeyFromOlLayer,
+} from '@/infra/map/openlayers/layerMetadata';
+import { orderItemsByStringKey } from '@/features/map/utils/order';
+import { getCommunityLayerKey } from '@/shared/utils/layerKey';
 
 export interface GeoportailLayerConfig {
   name: string
@@ -198,19 +204,77 @@ export function createGeoportailLayerGroup(
 }
 
 /**
- * Replaces the background layers with new ones, built with the capabilities of the Géoplateforme.
- * The new layers keep the display chosen by the user (visibility and opacity).
+ * Tells whether a layer of the "Fonds de carte" group is one of the IGN background layers.
+ * The background layers chosen by the group carry the key of their community layer.
  */
-export function refreshGeoportailLayerGroup(group: LayerGroup): void {
-  const previousLayers = group.getLayers().getArray().slice();
-  const nextLayers = createGeoportailLayerGroup().getLayers().getArray().slice();
+export function isDefaultGeoportailOlLayer(layer: BaseLayer): boolean {
+  return getCommunityLayerKeyFromOlLayer(layer) === undefined;
+}
 
-  // Both lists are built from the same layer names, in the same order.
-  nextLayers.forEach((layer, index) => {
-    layer.setVisible(previousLayers[index].getVisible());
-    layer.setOpacity(previousLayers[index].getOpacity());
-  });
+/**
+ * Returns the key of a background layer used to order the "Fonds de carte" group:
+ * the layer name for an IGN layer, the community layer key for a layer chosen by the group.
+ */
+export function getBackgroundLayerKey(layer: BaseLayer): string {
+  return getCommunityLayerKeyFromOlLayer(layer) ?? layer.get('geoportailLayerName');
+}
+
+/**
+ * Puts the background layers chosen by the group next to the IGN ones, in the "Fonds de carte" group,
+ * and draws all of them in the order chosen by the user (the first key at the bottom of the map).
+ * The layers already on the map are kept, so their tiles are not loaded again.
+ */
+export function syncGeoportailLayerGroup(
+  group: LayerGroup,
+  groupBackgroundLayers: CommunityLayer[],
+  backgroundLayerOrder: string[]
+): void {
+  const currentLayers = group.getLayers().getArray();
+  const nextLayers = currentLayers.filter(isDefaultGeoportailOlLayer);
+
+  for (const communityLayer of groupBackgroundLayers) {
+    const existingLayer = currentLayers.find(
+      (layer) => getCommunityLayerKeyFromOlLayer(layer) === getCommunityLayerKey(communityLayer)
+    );
+
+    if (existingLayer) {
+      existingLayer.setVisible(communityLayer.visible ?? false);
+      existingLayer.setOpacity(communityLayer.opacity ?? 1);
+      nextLayers.push(existingLayer);
+    } else {
+      nextLayers.push(...createCommunityGeoportailLayers([communityLayer]));
+    }
+  }
+
+  const orderedLayers = orderItemsByStringKey(nextLayers, getBackgroundLayerKey, backgroundLayerOrder);
+  const isAlreadyInOrder =
+    orderedLayers.length === currentLayers.length &&
+    orderedLayers.every((layer, index) => layer === currentLayers[index]);
+  if (isAlreadyInOrder) {
+    return;
+  }
 
   group.getLayers().clear();
-  group.getLayers().extend(nextLayers);
+  group.getLayers().extend(orderedLayers);
+}
+
+/**
+ * Replaces the IGN background layers with new ones, built with the capabilities of the Géoplateforme.
+ * The new layers keep their place and the display chosen by the user (visibility and opacity).
+ * The background layers chosen by the group stay as they are.
+ */
+export function refreshGeoportailLayerGroup(group: LayerGroup): void {
+  const layers = group.getLayers();
+
+  layers.getArray().slice().forEach((layer, index) => {
+    if (!isDefaultGeoportailOlLayer(layer)) {
+      return;
+    }
+
+    layers.setAt(index, createGeoportailLayer({
+      name: layer.get('geoportailLayerName'),
+      visible: layer.getVisible(),
+      opacity: layer.getOpacity(),
+    }));
+  });
 }
