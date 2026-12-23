@@ -106,6 +106,7 @@ export default {
   displayName: "Espace collaboratif IGN",
   guichetID: undefined,
   versionNumber: "3.1.0",
+  matomoSiteId: "26",
   ios: {
     bundleId: "fr.ign.collaboratif"
   },
@@ -121,7 +122,8 @@ Points importants :
 - `guichetID` vaut `undefined`, donc l'utilisateur peut choisir parmi ses groupes ;
 - `ios.bundleId` devient l'identifiant iOS ;
 - `android.packageName` devient l'identifiant Android ;
-- `versionNumber` est propagé dans les projets natifs comme version fonctionnelle.
+- `versionNumber` est propagé dans les projets natifs comme version fonctionnelle ;
+- `matomoSiteId` est l'identifiant du site Matomo utilisé pour la mesure d'audience (voir « Mesure d'audience Matomo »).
 
 ## Configuration NaviForest
 
@@ -140,6 +142,7 @@ export default {
   name: "Naviforest",
   displayName: "Naviforest",
   versionNumber: "3.1.0",
+  matomoSiteId: "27",
   ios: {
     bundleId: "fr.ign.navi-forest"
   },
@@ -149,7 +152,7 @@ export default {
 }
 ```
 
-La différence fonctionnelle principale est `guichetID`.
+La différence fonctionnelle principale est `guichetID`. `matomoSiteId` diffère aussi, pour que les statistiques des deux applications soient séparées.
 
 Pour NaviForest, `guichetID: 658` est converti en `fixedCommunityId`. L'application force alors le guichet NaviForest et désactive le changement de groupe dans les écrans concernés.
 
@@ -173,6 +176,7 @@ export interface AppVariantConfig {
   canSwitchCommunity: boolean;
   noAccessTitle: string;
   noAccessMessage: string;
+  matomoSiteId?: string;
 }
 ```
 
@@ -188,6 +192,8 @@ Pour NaviForest :
 - `canSwitchCommunity` vaut `false` ;
 - l'application sélectionne automatiquement le guichet NaviForest si l'utilisateur y a accès ;
 - les messages d'erreur indiquent que l'accès au guichet NaviForest est requis.
+
+`matomoSiteId` vaut `"26"` pour EspaceCo et `"27"` pour NaviForest.
 
 Ce fichier est généré. Il ne faut pas le modifier manuellement pour changer durablement une variante. La modification serait écrasée au prochain `npm run build`.
 
@@ -257,7 +263,7 @@ Le fichier suivant est régénéré :
 src/shared/config/appVariant.ts
 ```
 
-Il contient les informations nécessaires au runtime React : nom, nom affiché, guichet forcé éventuel, autorisation de changement de groupe et messages d'accès.
+Il contient les informations nécessaires au runtime React : nom, nom affiché, guichet forcé éventuel, autorisation de changement de groupe, messages d'accès et identifiant du site Matomo (`matomoSiteId`).
 
 ### 5. Configuration Capacitor
 
@@ -519,6 +525,14 @@ La cohérence à vérifier pour chaque application est donc :
 
 La page `Variables d'environnement` détaille les variables OAuth et les redirect URIs.
 
+### Mesure d'audience Matomo
+
+L'URL du serveur Matomo est fournie par la variable `VITE_MATOMO_URL` (`.env` en local, secret GitHub en CI/CD). Elle est commune aux deux applications.
+
+L'identifiant du site Matomo n'est pas une variable d'environnement : il dépend de la variante et vient du champ `matomoSiteId` de `scripts/<App>/config.js`. `prepare-app.js` le copie dans `src/shared/config/appVariant.ts`, et `src/main.tsx` lit `appVariant.matomoSiteId`.
+
+Le suivi est activé uniquement si `VITE_MATOMO_URL` et `matomoSiteId` sont tous deux renseignés.
+
 ## Ajouter une nouvelle variante
 
 Pour ajouter une variante supplémentaire, il ne suffit pas d'ajouter un fichier `.env`.
@@ -546,6 +560,7 @@ export default {
   displayName: "Nom affiché",
   guichetID: undefined,
   versionNumber: "1.0.0",
+  matomoSiteId: "identifiant du site Matomo",
   ios: {
     bundleId: "fr.ign.nouvelle-app"
   },
