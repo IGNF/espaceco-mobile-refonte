@@ -215,6 +215,8 @@ Dans les usages actuels repérés, l'authentification active passe par `config.o
 
 Ces variables sont exposées par `config.app`, mais les variantes applicatives sont principalement préparées par les scripts `selectapp.js` et `prepare-app.js`, qui génèrent notamment `src/shared/config/appVariant.ts` à partir des configurations situées dans `scripts/EspaceCo/` et `scripts/NaviForest/`.
 
+L'identifiant du site Matomo n'est pas une variable d'environnement : il est défini par variante dans `matomoSiteId` (`scripts/EspaceCo/config.js` et `scripts/NaviForest/config.js`). Seule l'URL du serveur est configurée avec `VITE_MATOMO_URL`.
+
 `VITE_SECRET` ne doit pas contenir de secret sensible : comme toute variable `VITE_`, sa valeur peut être incluse dans le bundle front-end.
 
 ## Exemple de fichier `.env`

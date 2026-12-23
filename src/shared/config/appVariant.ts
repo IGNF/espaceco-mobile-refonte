@@ -5,6 +5,7 @@ export interface AppVariantConfig {
   canSwitchCommunity: boolean;
   noAccessTitle: string;
   noAccessMessage: string;
+  matomoSiteId?: string;
 }
 
 export const appVariant: AppVariantConfig = {
@@ -14,4 +15,5 @@ export const appVariant: AppVariantConfig = {
   canSwitchCommunity: true,
   noAccessTitle: "Aucun groupe",
   noAccessMessage: "Vous n'êtes membre d'aucun groupe. Rejoignez un groupe depuis l'Espace collaboratif pour commencer à contribuer.",
+  matomoSiteId: "26",
 };

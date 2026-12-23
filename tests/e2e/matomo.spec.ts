@@ -2,9 +2,10 @@ import { expect, test } from '@playwright/test';
 
 import { openHome } from './support/app';
 
-// Must match VITE_MATOMO_URL and VITE_MATOMO_SITE_ID in .env.e2e.
+// MATOMO_URL must match VITE_MATOMO_URL in .env.e2e.
+// MATOMO_SITE_ID must match matomoSiteId in scripts/EspaceCo/config.js (the default app variant).
 const MATOMO_URL = 'https://matomo.test/';
-const MATOMO_SITE_ID = '99';
+const MATOMO_SITE_ID = '26';
 
 test('counts the visit with the Matomo of the app', async ({ page }) => {
   const trackerScriptRequest = page.waitForRequest(`${MATOMO_URL}matomo.js`);

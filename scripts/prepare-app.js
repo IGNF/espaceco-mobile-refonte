@@ -149,6 +149,9 @@ function writeAppVariantConfig(selected, appCfg, displayName) {
   const noAccessMessage = hasFixedCommunityId
     ? `Votre compte ne permet pas d'accéder au guichet ${displayName}.`
     : "Vous n'êtes membre d'aucun groupe. Rejoignez un groupe depuis l'Espace collaboratif pour commencer à contribuer.";
+  const matomoSiteId = appCfg.matomoSiteId === undefined || appCfg.matomoSiteId === null
+    ? undefined
+    : String(appCfg.matomoSiteId);
   const content = `export interface AppVariantConfig {
   name: string;
   displayName: string;
@@ -156,6 +159,7 @@ function writeAppVariantConfig(selected, appCfg, displayName) {
   canSwitchCommunity: boolean;
   noAccessTitle: string;
   noAccessMessage: string;
+  matomoSiteId?: string;
 }
 
 export const appVariant: AppVariantConfig = {
@@ -165,6 +169,7 @@ export const appVariant: AppVariantConfig = {
   canSwitchCommunity: ${!hasFixedCommunityId},
   noAccessTitle: ${toTsValue(noAccessTitle)},
   noAccessMessage: ${toTsValue(noAccessMessage)},
+  matomoSiteId: ${toTsValue(matomoSiteId)},
 };
 `;
 

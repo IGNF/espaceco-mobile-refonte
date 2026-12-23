@@ -6,6 +6,7 @@ export default {
   // Guichet concerne (si undefined tous les guichets de l'utilisateur)
   guichetID: undefined,
   versionNumber: "4.1.0",
+  matomoSiteId: "26",
   ios:{
     bundleId: "fr.ign.collaboratif"
   },

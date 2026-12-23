@@ -82,7 +82,7 @@ La première fois, installer le navigateur : `npx playwright install chromium`.
 - **Données déjà sur le téléphone.** `storeReports()` range des brouillons dans le `localStorage` avant le démarrage, comme s'ils avaient été enregistrés plus tôt.
 - **Temps simulé.** `page.clock.install()` puis `page.clock.fastForward('02:00:00')` font passer deux heures en un instant, par exemple pour faire expirer la session.
 - **Position GPS simulée.** Le téléphone est à l'IGN, à Saint-Mandé (`playwright.config.ts`).
-- **Faux Matomo.** `.env.e2e` fait pointer Matomo vers `https://matomo.test/` : le vrai `matomo.js` ne se charge jamais, donc les commandes de suivi restent dans `window._paq`, où les tests les lisent.
+- **Faux Matomo.** `.env.e2e` fait pointer Matomo vers `https://matomo.test/` (l'identifiant du site vient de `matomoSiteId` dans `scripts/EspaceCo/config.js`) : le vrai `matomo.js` ne se charge jamais, donc les commandes de suivi restent dans `window._paq`, où les tests les lisent.
 
 ```
 tests/e2e/
